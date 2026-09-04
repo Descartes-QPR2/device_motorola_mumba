@@ -7,6 +7,7 @@ vendor.audio.min.temp=20.0
 vendor.audio.max.temp=60.0
 
 # Camera
+persist.vendor.camera.privapp.list=com.motorola.camera5,com.android.DeviceAsWebcam
 persist.vendor.camera.physical.num=3
 
 # CDSP
