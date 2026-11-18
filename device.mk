@@ -81,3 +81,8 @@ $(call inherit-product, vendor/motorola/mumba/mumba-vendor.mk)
 
 # Wi-Fi
 TARGET_WIFI_VARIANTS := adrastea
+
+# SurfaceFlinger
+$(call soong_config_set,surfaceflinger,frame_rate_category_high,120)
+$(call soong_config_set,surfaceflinger,frame_rate_category_min,60)
+
