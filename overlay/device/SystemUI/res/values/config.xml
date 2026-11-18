@@ -10,4 +10,8 @@
     <!-- Should we vibrate on an icon animation of the shelf. This should only be active if the
      vibrator is capable of subtle vibrations -->
     <bool name="config_vibrateOnIconAnimation">true</bool>
+
+    <!-- CPUInfoService CPU aggregate temperature sensor (cpuss-0); reports millidegrees Celsius. -->
+    <string name="config_cpuTempSensor" translatable="false">/sys/class/thermal/thermal_zone1/temp</string>
+    <integer name="config_cpuTempDivider" translatable="false">1000</integer>
 </resources>
