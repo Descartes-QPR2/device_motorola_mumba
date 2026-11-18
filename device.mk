@@ -28,11 +28,16 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     init.mmi.overlay.rc \
     init.vendor.st21nfc.rc \
+    init.mumba.parts.rc \
     init.oem.fingerprint2.sh
 
 # Keylayout
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/keylayout/double-tap.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/double-tap.kl
+
+# Parts
+PRODUCT_PACKAGES += \
+    MumbaParts
 
 # Overlays
 PRODUCT_PACKAGES += \

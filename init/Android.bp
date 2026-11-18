@@ -22,3 +22,10 @@ sh_binary {
     src: "init.oem.fingerprint2.sh",
     vendor: true,
 }
+
+prebuilt_etc {
+    name: "init.mumba.parts.rc",
+    src: "init.mumba.parts.rc",
+    sub_dir: "init",
+    vendor: true,
+}
