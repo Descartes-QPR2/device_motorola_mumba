@@ -53,3 +53,9 @@ on boot
     chmod 0664 /sys/class/power_supply/battery/charge_control_start_threshold
     chown system system /sys/class/power_supply/battery/charge_control_limit
     chmod 0664 /sys/class/power_supply/battery/charge_control_limit
+
+on property:sys.parts.mem.swappiness=*
+    write /proc/sys/vm/swappiness ${sys.parts.mem.swappiness}
+
+on property:sys.parts.mem.cache=*
+    write /proc/sys/vm/vfs_cache_pressure ${sys.parts.mem.cache}

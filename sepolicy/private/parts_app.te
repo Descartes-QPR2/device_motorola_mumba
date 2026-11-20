@@ -27,3 +27,11 @@ binder_call(parts_app, surfaceflinger)
 allow parts_app sysfs_devices_system_cpu:dir search;
 allow parts_app sysfs_devices_system_cpu:file rw_file_perms;
 allow parts_app sysfs_devices_system_cpu:lnk_file read;
+
+# Memory tuning: Parts sets the property, init applies it to /proc/sys/vm
+set_prop(parts_app, parts_prop)
+get_prop(parts_app, parts_prop)
+
+# ZRAM status
+allow parts_app sysfs_zram:dir r_dir_perms;
+allow parts_app sysfs_zram:file r_file_perms;

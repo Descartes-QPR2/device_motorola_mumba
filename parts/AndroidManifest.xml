@@ -110,6 +110,13 @@
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
+        <!-- Memory -->
+        <activity
+            android:name=".memory.MemoryActivity"
+            android:label="@string/memory_title"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:exported="false" />
+
         <!-- Core Control -->
         <activity
             android:name=".corecontrol.CoreControlActivity"

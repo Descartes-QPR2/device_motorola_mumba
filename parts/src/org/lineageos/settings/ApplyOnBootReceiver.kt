@@ -7,6 +7,7 @@ import org.lineageos.settings.gpumanager.GpuManagerUtils
 import org.lineageos.settings.gpumanager.GpuManagerViewModel
 import org.lineageos.settings.kernelmanager.KernelManagerUtils
 import org.lineageos.settings.kernelmanager.KernelManagerViewModel
+import org.lineageos.settings.memory.MemoryTuning
 
 class ApplyOnBootReceiver : BroadcastReceiver() {
 
@@ -16,6 +17,7 @@ class ApplyOnBootReceiver : BroadcastReceiver() {
             Intent.ACTION_LOCKED_BOOT_COMPLETED -> {
                 applyKernelSettings(context)
                 applyGpuSettings(context)
+                MemoryTuning.apply(context)
             }
         }
     }

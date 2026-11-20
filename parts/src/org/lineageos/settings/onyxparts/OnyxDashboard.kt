@@ -102,6 +102,7 @@ import org.lineageos.settings.battery.BatteryActivity
 import org.lineageos.settings.corecontrol.CoreControlActivity
 import org.lineageos.settings.gpumanager.GpuManagerActivity
 import org.lineageos.settings.kernelmanager.KernelManagerActivity
+import org.lineageos.settings.memory.MemoryActivity
 import org.lineageos.settings.saturation.SaturationActivity
 import org.lineageos.settings.speaker.ClearSpeakerActivity
 import org.lineageos.settings.ui.theme.ExpressiveMotion
@@ -149,6 +150,12 @@ fun OnyxDashboard(onBackPressed: () -> Unit) {
             stringResource(R.string.onyx_display_labs_summary),
             R.drawable.ic_saturation_tile,
             SaturationActivity::class.java
+        ),
+        OnyxFeature(
+            stringResource(R.string.memory_title),
+            stringResource(R.string.onyx_memory_summary),
+            R.drawable.ic_cpu,
+            MemoryActivity::class.java
         ),
         OnyxFeature(
             stringResource(R.string.battery_title),
