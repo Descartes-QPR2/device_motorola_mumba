@@ -39,6 +39,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     MumbaParts
 
+# Game mode
+PRODUCT_PACKAGES += \
+    MumbaGameMode
+
 # Camera
 $(call soong_config_set,libcameraservice,ext_lib,//$(LOCAL_PATH):libcameraservice_extension.mumba)
 

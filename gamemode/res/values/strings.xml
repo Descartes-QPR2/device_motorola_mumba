@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="gamemode_title">Game mode</string>
+    <string name="gamemode_back">Back</string>
+    <string name="gamemode_enable">Enable game mode</string>
+    <string name="gamemode_summary">Apply the settings below while a selected game is in the foreground.</string>
+    <string name="gamemode_perf_title">Performance mode</string>
+    <string name="gamemode_perf_summary">Raise CPU and GPU floors with the fixed performance profile while gaming.</string>
+    <string name="gamemode_refresh_title">Lock refresh rate</string>
+    <string name="gamemode_refresh_summary">Hold the display at its highest refresh rate while gaming.</string>
+    <string name="gamemode_bypass_title">Bypass charging</string>
+    <string name="gamemode_bypass_summary">Power the phone from the charger instead of the battery while gaming.</string>
+    <string name="gamemode_bypass_min">Only above %1$d%% battery</string>
+    <string name="gamemode_games_title">Games</string>
+</resources>
