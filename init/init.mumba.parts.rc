@@ -51,3 +51,5 @@ on boot
     chown system system /sys/class/power_supply/battery/charge_control_start_threshold
     chmod 0664 /sys/class/power_supply/battery/charge_control_end_threshold
     chmod 0664 /sys/class/power_supply/battery/charge_control_start_threshold
+    chown system system /sys/class/power_supply/battery/charge_control_limit
+    chmod 0664 /sys/class/power_supply/battery/charge_control_limit

@@ -147,9 +147,14 @@
     <string name="battery_title">Battery</string>
     <string name="battery_limit_title">Charge limit</string>
     <string name="battery_limit_summary">Stop charging at a chosen level to reduce battery wear</string>
+    <string name="battery_bypass_title">Bypass charging</string>
+    <string name="battery_bypass_summary">Stop charging the battery and run the phone from the charger. Turn off to resume charging.</string>
+    <string name="battery_current_title">Charge current limit</string>
+    <string name="battery_current_summary">Slow down charging to reduce heat and battery wear. Higher levels charge slower.</string>
+    <string name="battery_current_full">Full speed</string>
     <string name="battery_health">Battery health</string>
     <string name="battery_cycles">Cycle count</string>
     <string name="battery_charge_type">Charge type</string>
     <string name="battery_charge_rate">Charge rate</string>
-    <string name="onyx_battery_summary">Charge limit and battery health</string>
+    <string name="onyx_battery_summary">Charge limit, bypass charging and battery health</string>
 </resources>

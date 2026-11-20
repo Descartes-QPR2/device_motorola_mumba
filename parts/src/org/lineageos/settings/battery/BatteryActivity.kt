@@ -48,7 +48,8 @@ import org.lineageos.settings.utils.FileUtils
 
 /**
  * Motorola (mmi) battery controls: charge limit through the battery
- * charge_control_{start,end}_threshold nodes plus health telemetry.
+ * charge_control_{start,end}_threshold nodes, bypass charging, charge
+ * current limit, plus health telemetry.
  */
 class BatteryActivity : PartsComposeActivity() {
 
@@ -69,6 +70,10 @@ private const val BATTERY = "/sys/class/power_supply/battery"
 private const val END_THRESHOLD = "$BATTERY/charge_control_end_threshold"
 private const val START_THRESHOLD = "$BATTERY/charge_control_start_threshold"
 
+private const val BYPASS = "$BATTERY/device/force_charging_disable"
+private const val CURRENT_LIMIT = "$BATTERY/charge_control_limit"
+private const val CURRENT_LIMIT_MAX = "$BATTERY/charge_control_limit_max"
+
 private const val MIN_LIMIT = 60
 private const val MAX_LIMIT = 100
 // Resume charging this many percent below the limit.
@@ -79,6 +84,23 @@ private fun readNode(name: String): String? =
 
 private fun readLimit(): Int =
     runCatching { FileUtils.readOneLine(END_THRESHOLD)?.trim()?.toInt() }.getOrNull() ?: 0
+
+private fun readBypass(): Boolean =
+    runCatching { FileUtils.readOneLine(BYPASS)?.trim() == "1" }.getOrDefault(false)
+
+private fun applyBypass(enabled: Boolean) {
+    FileUtils.writeLine(BYPASS, if (enabled) "1" else "0")
+}
+
+private fun readCurrentLimit(): Int =
+    runCatching { FileUtils.readOneLine(CURRENT_LIMIT)?.trim()?.toInt() }.getOrNull() ?: 0
+
+private fun readCurrentLimitMax(): Int =
+    runCatching { FileUtils.readOneLine(CURRENT_LIMIT_MAX)?.trim()?.toInt() }.getOrNull() ?: 0
+
+private fun applyCurrentLimit(level: Int) {
+    FileUtils.writeLine(CURRENT_LIMIT, level.toString())
+}
 
 private fun applyLimit(limit: Int) {
     if (limit in MIN_LIMIT until MAX_LIMIT) {
@@ -100,6 +122,9 @@ fun BatteryScreen(onBackPressed: () -> Unit) {
     var limit by remember {
         mutableFloatStateOf(if (initial in MIN_LIMIT until MAX_LIMIT) initial.toFloat() else 80f)
     }
+    var bypass by remember { mutableStateOf(readBypass()) }
+    val currentMax = remember { readCurrentLimitMax() }
+    var currentLevel by remember { mutableFloatStateOf(readCurrentLimit().toFloat()) }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -157,6 +182,70 @@ fun BatteryScreen(onBackPressed: () -> Unit) {
                                 onValueChange = { limit = it },
                                 onValueChangeFinished = { applyLimit(limit.toInt()) },
                                 valueRange = MIN_LIMIT.toFloat()..(MAX_LIMIT - 1).toFloat()
+                            )
+                        }
+                    }
+                }
+            }
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = ExpressiveShapes.ShapeExtraLarge,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    )
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                stringResource(R.string.battery_bypass_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Switch(checked = bypass, onCheckedChange = {
+                                bypass = it
+                                applyBypass(it)
+                            })
+                        }
+                        Text(
+                            stringResource(R.string.battery_bypass_summary),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            }
+            if (currentMax > 0) {
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = ExpressiveShapes.ShapeExtraLarge,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                        )
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                stringResource(R.string.battery_current_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                stringResource(R.string.battery_current_summary),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                if (currentLevel.toInt() == 0) stringResource(R.string.battery_current_full)
+                                else "${currentLevel.toInt()} / $currentMax",
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                            Slider(
+                                value = currentLevel,
+                                onValueChange = { currentLevel = it },
+                                onValueChangeFinished = { applyCurrentLimit(currentLevel.toInt()) },
+                                valueRange = 0f..currentMax.toFloat(),
+                                steps = (currentMax - 1).coerceAtLeast(0)
                             )
                         }
                     }
