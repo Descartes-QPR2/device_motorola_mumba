@@ -11,9 +11,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, device/motorola/mumba/device.mk)
 
 # Inherit some common Lineage stuff.
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+$(call inherit-product, vendor/infinity/config/common_full_phone.mk)
 
-PRODUCT_NAME := lineage_mumba
+PRODUCT_NAME := infinity_mumba
 PRODUCT_DEVICE := mumba
 PRODUCT_MANUFACTURER := motorola
 PRODUCT_BRAND := motorola
@@ -29,9 +29,10 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
 
 PRODUCT_GMS_CLIENTID_BASE := android-motorola
 
-LUNARIS_BUILD_TYPE := OFFICIAL
-TARGET_USE_MAPS := true
-TARGET_USE_FILES := true
-USE_REALITY_ENGINE := true
+# Maintainer Name
+INFINITY_MAINTAINER := "NoEscape.exe"
 
-WITH_GMS := true
+# Whether you are compiling being an OFFICIAL Maintainer:
+INFINITY_BUILD_TYPE := OFFICIAL
+
+WITH_GAPPS := true
