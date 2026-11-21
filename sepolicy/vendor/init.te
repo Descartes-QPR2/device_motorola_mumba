@@ -1,0 +1,2 @@
+allow init sysfs_displayfeatures:file { open read write setattr };
+allow init sysfs_kprofiles:file { open read write setattr };

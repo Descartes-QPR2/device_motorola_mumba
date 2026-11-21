@@ -1,0 +1,5 @@
+# DisplayFeatures
+type sysfs_displayfeatures, sysfs_type, fs_type;
+
+# KProfiles
+type sysfs_kprofiles, sysfs_type, fs_type;

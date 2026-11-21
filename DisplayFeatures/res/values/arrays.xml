@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2020 YAAP
+     Copyright (C) 2023-2025 cyberknight777
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<resources>
+
+    <!-- CABC modes -->
+    <string-array name="cabc_modes">
+        <item>"Off"</item>
+        <item>"Low (UI)"</item>
+        <item>"Medium (Still)"</item>
+        <item>"High (Video)"</item>
+    </string-array>
+
+    <!-- CABC values -->
+    <string-array name="cabc_values" translatable="false">
+        <item>"0"</item>
+        <item>"1"</item>
+        <item>"2"</item>
+        <item>"3"</item>
+    </string-array>
+
+    <!-- FPS Update Interval -->
+    <string-array name="fps_periodicity_entries">
+        <item>"250 ms (Fast / Gaming)"</item>
+        <item>"500 ms (Default)"</item>
+        <item>"1000 ms (Relaxed)"</item>
+    </string-array>
+    <string-array name="fps_periodicity_values" translatable="false">
+        <item>"250"</item>
+        <item>"500"</item>
+        <item>"1000"</item>
+    </string-array>
+
+    <!-- FPS Overlay Position -->
+    <string-array name="fps_position_entries">
+        <item>"Top right (Default)"</item>
+        <item>"Top left"</item>
+        <item>"Bottom right"</item>
+        <item>"Bottom left"</item>
+    </string-array>
+    <string-array name="fps_position_values" translatable="false">
+        <item>"top_right"</item>
+        <item>"top_left"</item>
+        <item>"bottom_right"</item>
+        <item>"bottom_left"</item>
+    </string-array>
+
+</resources>

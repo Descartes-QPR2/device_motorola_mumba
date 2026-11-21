@@ -33,6 +33,20 @@ on early-boot
     chown system system /sys/devices/platform/soc/1d84000.ufshc/manual_gc
 
 on boot
+    # DisplayFeatures & CABC
+    chown system system /sys/devices/platform/soc/soc:qcom,dsi-display-primary/cabc
+    chmod 0660 /sys/devices/platform/soc/soc:qcom,dsi-display-primary/cabc
+    chown system graphics /sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/sde-crtc-0/measured_fps
+    chmod 0664 /sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/sde-crtc-0/measured_fps
+    chown system graphics /sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/sde-crtc-0/fps_periodicity_ms
+    chmod 0664 /sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/sde-crtc-0/fps_periodicity_ms
+
+    # KProfiles
+    chown system system /sys/module/kprofiles/parameters/auto_kp
+    chmod 0660 /sys/module/kprofiles/parameters/auto_kp
+    chown system system /sys/kernel/kprofiles/kp_mode
+    chmod 0660 /sys/kernel/kprofiles/kp_mode
+
     #bluetooth sar
     write /data/vendor/radio/bluetooth_sar disable
     chmod 0644 /data/vendor/radio/bluetooth_sar
