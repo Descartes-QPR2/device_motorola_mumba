@@ -16,4 +16,15 @@
     <string name="gamemode_bypass_summary">Power the phone from the charger instead of the battery while gaming.</string>
     <string name="gamemode_bypass_min">Only above %1$d%% battery</string>
     <string name="gamemode_games_title">Games</string>
+    <string name="gamemode_section_profile">Game profile</string>
+    <string name="gamemode_status_active">Active</string>
+    <string name="gamemode_status_off">Off</string>
+    <string name="gamemode_selected_count">%1$d selected</string>
+    <string name="gamemode_search_hint">Search apps or games</string>
+    <string name="gamemode_filter_all">All</string>
+    <string name="gamemode_filter_detected">Detected</string>
+    <string name="gamemode_filter_selected">Selected</string>
+    <string name="gamemode_badge_game">Game</string>
+    <string name="gamemode_empty_apps">No matching apps found</string>
+    <string name="gamemode_loading">Loading installed apps…</string>
 </resources>

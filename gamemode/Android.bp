@@ -14,6 +14,7 @@ android_app {
     use_embedded_native_libs: true,
     static_libs: [
         "androidx.activity_activity-compose",
+        "androidx.compose.animation_animation",
         "androidx.compose.animation_animation-core",
         "androidx.compose.foundation_foundation",
         "androidx.compose.material3_material3",
