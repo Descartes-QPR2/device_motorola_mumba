@@ -7,4 +7,5 @@
   ( new_objects
     parts_app
     sysfs_displayfeatures
-    sysfs_kprofiles))
+    sysfs_kprofiles
+    sysfs_ufs_health))

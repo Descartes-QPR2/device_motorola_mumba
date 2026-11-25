@@ -59,3 +59,9 @@ on property:sys.parts.mem.swappiness=*
 
 on property:sys.parts.mem.cache=*
     write /proc/sys/vm/vfs_cache_pressure ${sys.parts.mem.cache}
+
+on property:sys.parts.ufs.manual_gc=1
+    write /sys/devices/platform/soc/1d84000.ufshc/ufshid/trigger 1
+
+on property:sys.parts.ufs.manual_gc=0
+    write /sys/devices/platform/soc/1d84000.ufshc/ufshid/trigger 0
