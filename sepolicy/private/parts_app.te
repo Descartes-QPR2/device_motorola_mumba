@@ -1,3 +1,4 @@
+typeattribute parts_app coredomain;
 typeattribute parts_app mlstrustedsubject;
 
 app_domain(parts_app)
@@ -35,3 +36,15 @@ get_prop(parts_app, parts_prop)
 # ZRAM status
 allow parts_app sysfs_zram:dir r_dir_perms;
 allow parts_app sysfs_zram:file r_file_perms;
+
+# KProfiles control
+allow parts_app sysfs_kprofiles:file rw_file_perms;
+
+# Thermal telemetry
+allow parts_app sysfs_thermal:dir r_dir_perms;
+allow parts_app sysfs_thermal:file r_file_perms;
+
+# Per-app refresh rate, thermal profiles, and display/power control
+allow parts_app usagestats_service:service_manager find;
+allow parts_app power_service:service_manager find;
+allow parts_app display_service:service_manager find;
