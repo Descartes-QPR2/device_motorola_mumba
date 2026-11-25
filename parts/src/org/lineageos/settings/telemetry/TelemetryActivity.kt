@@ -156,7 +156,10 @@ private fun collectTelemetry(context: android.content.Context, gpu: GpuManagerUt
     val battPct = if (scale > 0) level * 100 / scale else 0
     val tempTenths = battIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
     val voltMv = battIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
-    val currentUa = readText("/sys/class/power_supply/battery/current_now")?.toLongOrNull() ?: 0L
+    val bm = context.getSystemService(BatteryManager::class.java)
+    val currentUa = readText("/sys/class/power_supply/battery/current_now")?.toLongOrNull()
+        ?: bm?.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+        ?: 0L
     val currentMa = (currentUa / 1000L).toInt()
     val voltageV = voltMv / 1000f
     val watts = abs(voltageV * (currentMa / 1000f))

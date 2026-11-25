@@ -29,8 +29,11 @@
     <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
-
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <uses-permission android:name="android.permission.DEVICE_POWER" />
+    <uses-permission android:name="android.permission.MANAGE_ACTIVITY_TASKS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
     <protected-broadcast android:name="com.android.systemui.doze.pulse" />
 
@@ -40,6 +43,7 @@
 
     <application
         android:label="@string/app_title"
+        android:persistent="true"
         android:defaultToDeviceProtectedStorage="true"
         android:directBootAware="true"
         android:theme="@style/Theme.SubSettingsBase.Expressive">
@@ -163,6 +167,58 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <!-- KProfiles -->
+        <activity
+            android:name=".kprofiles.KProfilesActivity"
+            android:label="@string/kprofiles_title"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:exported="false" />
+
+        <service
+            android:name=".kprofiles.KProfilesTileService"
+            android:label="@string/kprofiles_title"
+            android:icon="@drawable/ic_kprofiles"
+            android:exported="true"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- UFS Storage Health -->
+        <activity
+            android:name=".storage.StorageHealthActivity"
+            android:label="@string/storage_health_title"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:exported="false" />
+
+        <!-- Live System Telemetry -->
+        <activity
+            android:name=".telemetry.TelemetryActivity"
+            android:label="@string/telemetry_title"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:exported="false" />
+
+        <!-- Per-App Refresh Rate -->
+        <activity
+            android:name=".refreshrate.RefreshRateActivity"
+            android:label="@string/refresh_rate_title"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:exported="false" />
+
+        <!-- Per-App Thermal Profiles -->
+        <activity
+            android:name=".thermal.ThermalProfilesActivity"
+            android:label="@string/thermal_title"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:exported="false" />
+
+        <!-- Unified Per-App Profile Monitor (Refresh Rate & Thermal) -->
+        <service
+            android:name=".profiles.AppProfileMonitorService"
+            android:directBootAware="true"
+            android:exported="false" />
 
     </application>
 </manifest>

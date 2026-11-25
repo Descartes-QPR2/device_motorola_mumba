@@ -17,6 +17,7 @@
 
 package org.lineageos.settings.onyxparts
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -102,9 +103,14 @@ import org.lineageos.settings.battery.BatteryActivity
 import org.lineageos.settings.corecontrol.CoreControlActivity
 import org.lineageos.settings.gpumanager.GpuManagerActivity
 import org.lineageos.settings.kernelmanager.KernelManagerActivity
+import org.lineageos.settings.kprofiles.KProfilesActivity
 import org.lineageos.settings.memory.MemoryActivity
+import org.lineageos.settings.refreshrate.RefreshRateActivity
 import org.lineageos.settings.saturation.SaturationActivity
 import org.lineageos.settings.speaker.ClearSpeakerActivity
+import org.lineageos.settings.storage.StorageHealthActivity
+import org.lineageos.settings.telemetry.TelemetryActivity
+import org.lineageos.settings.thermal.ThermalProfilesActivity
 import org.lineageos.settings.ui.theme.ExpressiveMotion
 import org.lineageos.settings.ui.theme.ExpressiveShapes
 import org.lineageos.settings.ui.theme.ExpressiveTheme
@@ -115,8 +121,18 @@ data class OnyxFeature(
     val title: String,
     val summary: String,
     val iconRes: Int,
-    val activityClass: Class<*>
-)
+    val activityClass: Class<*>? = null,
+    val componentName: ComponentName? = null
+) {
+    fun launch(context: Context) {
+        val intent = when {
+            activityClass != null -> Intent(context, activityClass)
+            componentName != null -> Intent().setComponent(componentName)
+            else -> return
+        }
+        runCatching { context.startActivity(intent) }
+    }
+}
 
 private fun getSupportedDeviceName(): String? =
     Build.MODEL.takeIf { it.isNotBlank() }
@@ -144,7 +160,49 @@ fun OnyxDashboard(onBackPressed: () -> Unit) {
         R.drawable.ic_gpu_manager,
         GpuManagerActivity::class.java
     )
+    val gameMode = OnyxFeature(
+        title = stringResource(R.string.game_mode_title),
+        summary = stringResource(R.string.onyx_game_mode_summary),
+        iconRes = R.drawable.ic_game_mode,
+        componentName = ComponentName(
+            "org.lostsignal.gamemode",
+            "org.lostsignal.gamemode.GameModeActivity"
+        )
+    )
+    val kProfiles = OnyxFeature(
+        stringResource(R.string.kprofiles_title),
+        stringResource(R.string.onyx_kprofiles_summary),
+        R.drawable.ic_kprofiles,
+        KProfilesActivity::class.java
+    )
+    val thermalProfiles = OnyxFeature(
+        stringResource(R.string.thermal_title),
+        stringResource(R.string.onyx_thermal_engine_summary),
+        R.drawable.ic_thermal_settings,
+        ThermalProfilesActivity::class.java
+    )
+    val liveTelemetry = OnyxFeature(
+        stringResource(R.string.telemetry_title),
+        stringResource(R.string.onyx_telemetry_summary),
+        R.drawable.ic_telemetry,
+        TelemetryActivity::class.java
+    )
+    val perAppRefreshRate = OnyxFeature(
+        stringResource(R.string.refresh_rate_title),
+        stringResource(R.string.onyx_refresh_rate_summary),
+        R.drawable.ic_refresh_rate,
+        RefreshRateActivity::class.java
+    )
     val carouselFeatures = listOf(
+        OnyxFeature(
+            title = stringResource(R.string.display_features_title),
+            summary = stringResource(R.string.onyx_display_features_summary),
+            iconRes = R.drawable.ic_display_features,
+            componentName = ComponentName(
+                "com.android.displayfeatures",
+                "com.android.displayfeatures.display.DisplayFeaturesActivity"
+            )
+        ),
         OnyxFeature(
             stringResource(R.string.onyx_display_labs_title),
             stringResource(R.string.onyx_display_labs_summary),
@@ -152,16 +210,40 @@ fun OnyxDashboard(onBackPressed: () -> Unit) {
             SaturationActivity::class.java
         ),
         OnyxFeature(
+            stringResource(R.string.storage_health_title),
+            stringResource(R.string.onyx_storage_health_summary),
+            R.drawable.ic_storage_health,
+            StorageHealthActivity::class.java
+        ),
+        OnyxFeature(
             stringResource(R.string.memory_title),
             stringResource(R.string.onyx_memory_summary),
-            R.drawable.ic_cpu,
+            R.drawable.ic_memory,
             MemoryActivity::class.java
         ),
         OnyxFeature(
             stringResource(R.string.battery_title),
             stringResource(R.string.onyx_battery_summary),
-            R.drawable.ic_cpu,
+            R.drawable.ic_battery,
             BatteryActivity::class.java
+        ),
+        OnyxFeature(
+            title = stringResource(R.string.dolby_shortcut_title),
+            summary = stringResource(R.string.onyx_dolby_summary),
+            iconRes = R.drawable.ic_dolby,
+            componentName = ComponentName(
+                "org.lunaris.dolby",
+                "org.lunaris.dolby.ui.DolbyActivity"
+            )
+        ),
+        OnyxFeature(
+            title = stringResource(R.string.moto_gestures_title),
+            summary = stringResource(R.string.onyx_moto_gestures_summary),
+            iconRes = R.drawable.ic_moto_gestures,
+            componentName = ComponentName(
+                "org.lineageos.settings.device",
+                "org.lineageos.settings.device.ActionsPreferenceActivity"
+            )
         ),
         OnyxFeature(
             stringResource(R.string.clear_speaker_title),
@@ -227,10 +309,17 @@ fun OnyxDashboard(onBackPressed: () -> Unit) {
                         verticalAlignment = Alignment.Top
                     ) {
                         Column(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            GroupedFeatureCard(listOf(gpuManager), context)
+                            GroupedFeatureCard(
+                                features = listOf(gpuManager, gameMode),
+                                context = context,
+                                modifier = Modifier.fillMaxHeight(),
+                                stretchHeight = true
+                            )
                         }
 
                         Column(
@@ -248,9 +337,46 @@ fun OnyxDashboard(onBackPressed: () -> Unit) {
                     }
                 }
 
+                StaggeredAnimatedItem(index = 2, isVisible = isVisible, modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        ) {
+                            GroupedFeatureCard(
+                                features = listOf(kProfiles, thermalProfiles),
+                                context = context,
+                                modifier = Modifier.fillMaxHeight(),
+                                stretchHeight = true
+                            )
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        ) {
+                            GroupedFeatureCard(
+                                features = listOf(liveTelemetry, perAppRefreshRate),
+                                context = context,
+                                modifier = Modifier.fillMaxHeight(),
+                                stretchHeight = true
+                            )
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(4.dp))
 
-                StaggeredAnimatedItem(index = 2, isVisible = isVisible) {
+                StaggeredAnimatedItem(index = 3, isVisible = isVisible) {
                     Text(
                         text = stringResource(R.string.onyx_system_utilities),
                         modifier = Modifier.padding(horizontal = 24.dp),
@@ -259,7 +385,7 @@ fun OnyxDashboard(onBackPressed: () -> Unit) {
                     )
                 }
 
-                StaggeredAnimatedItem(index = 3, isVisible = isVisible) {
+                StaggeredAnimatedItem(index = 4, isVisible = isVisible) {
                     HorizontalMultiBrowseCarousel(
                         state = carouselState,
                         preferredItemWidth = 190.dp,
@@ -414,10 +540,10 @@ fun HeroBanner(scrollValue: Int = 0) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp)
+            .height(168.dp)
             .expressiveBounceClick(),
-        shape = ExpressiveShapes.ShapeExtraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        shape = ExpressiveShapes.ShapeExtraLargeIncreased,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Box(
@@ -425,7 +551,7 @@ fun HeroBanner(scrollValue: Int = 0) {
         ) {
             Column(
                 modifier = Modifier
-                    .padding(20.dp)
+                    .padding(22.dp)
                     .align(Alignment.CenterStart)
                     .fillMaxWidth(0.72f)
                     .graphicsLayer {
@@ -433,48 +559,43 @@ fun HeroBanner(scrollValue: Int = 0) {
                     }
             ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    shape = ExpressiveShapes.ShapeSmall
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                    shape = CircleShape
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(6.dp)
+                                .size(7.dp)
                                 .background(
-                                    color = MaterialTheme.colorScheme.tertiary,
+                                    color = MaterialTheme.colorScheme.primary,
                                     shape = CircleShape
                                 )
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.onyx_hero_prompt),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.primary
+                            style = ExpressiveTypography.LabelSmallEmphasized,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = stringResource(R.string.onyx_hero_terminal),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.tertiary
+                            style = ExpressiveTypography.LabelSmallEmphasized,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
                     text = supportedDeviceName ?: stringResource(R.string.onyx_supported_devices),
-                    style = ExpressiveTypography.TitleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = ExpressiveTypography.HeadlineSmallEmphasized,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -484,7 +605,7 @@ fun HeroBanner(scrollValue: Int = 0) {
                 Text(
                     text = stringResource(R.string.onyx_system_performance_optimized),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f)
                 )
             }
 
@@ -499,7 +620,7 @@ fun HeroBanner(scrollValue: Int = 0) {
                         translationY = parallaxOffset
                     }
                     .padding(16.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
             )
         }
     }
@@ -519,67 +640,57 @@ fun GroupedFeatureCard(
         MaterialTheme.colorScheme.surfaceContainer
     }
 
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .expressiveBounceClick(),
-        colors = CardDefaults.cardColors(
-            containerColor = cardBgColor,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        shape = ExpressiveShapes.ShapeExtraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    val columnModifier = if (stretchHeight) modifier.fillMaxSize() else modifier.fillMaxWidth()
+    Column(
+        modifier = columnModifier,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        val columnModifier = if (stretchHeight) Modifier.fillMaxSize() else Modifier
-        Column(modifier = columnModifier) {
-            features.forEachIndexed { index, feature ->
-                // Optical roundness: inner = outer - padding (28dp - 16dp = 12dp)
-                val outerCorner = ExpressiveShapes.CornerExtraLarge // 28dp
-                val innerCorner = ExpressiveShapes.CornerSmall // 8dp
-                val itemShape: Shape = when {
-                    !isGrouped -> ExpressiveShapes.ShapeExtraLarge
-                    index == 0 -> androidx.compose.foundation.shape.RoundedCornerShape(
-                        topStart = outerCorner,
-                        topEnd = outerCorner,
-                        bottomStart = innerCorner,
-                        bottomEnd = innerCorner
-                    )
-                    index == features.size - 1 -> androidx.compose.foundation.shape.RoundedCornerShape(
-                        topStart = innerCorner,
-                        topEnd = innerCorner,
-                        bottomStart = outerCorner,
-                        bottomEnd = outerCorner
-                    )
-                    else -> ExpressiveShapes.ShapeExtraSmall
-                }
+        features.forEachIndexed { index, feature ->
+            // True M3 Expressive segmented corners: 28dp outer, 6dp inner with 3dp surface gap
+            val outerCorner = ExpressiveShapes.CornerExtraLarge // 28dp
+            val innerCorner = 6.dp
+            val itemShape: Shape = when {
+                !isGrouped -> ExpressiveShapes.ShapeExtraLarge
+                index == 0 -> androidx.compose.foundation.shape.RoundedCornerShape(
+                    topStart = outerCorner,
+                    topEnd = outerCorner,
+                    bottomStart = innerCorner,
+                    bottomEnd = innerCorner
+                )
+                index == features.size - 1 -> androidx.compose.foundation.shape.RoundedCornerShape(
+                    topStart = innerCorner,
+                    topEnd = innerCorner,
+                    bottomStart = outerCorner,
+                    bottomEnd = outerCorner
+                )
+                else -> androidx.compose.foundation.shape.RoundedCornerShape(innerCorner)
+            }
 
-                if (stretchHeight) {
-                    FeatureItemContent(
-                        feature = feature,
-                        context = context,
-                        isGrouped = isGrouped,
-                        shape = itemShape,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                    )
+            Card(
+                modifier = if (stretchHeight) {
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .expressiveBounceClick()
                 } else {
-                    FeatureItemContent(
-                        feature = feature,
-                        context = context,
-                        isGrouped = isGrouped,
-                        shape = itemShape,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                if (index < features.size - 1) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                        thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                }
+                    Modifier
+                        .fillMaxWidth()
+                        .expressiveBounceClick()
+                },
+                colors = CardDefaults.cardColors(
+                    containerColor = cardBgColor,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                shape = itemShape,
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                FeatureItemContent(
+                    feature = feature,
+                    context = context,
+                    isGrouped = isGrouped,
+                    shape = itemShape,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }
@@ -596,7 +707,7 @@ fun CarouselFeatureItem(
     val openFeatureDescription = stringResource(R.string.onyx_open_feature, feature.title)
 
     Card(
-        onClick = { context.startActivity(Intent(context, feature.activityClass)) },
+        onClick = { feature.launch(context) },
         modifier = modifier
             .fillMaxSize()
             .semantics {
@@ -657,7 +768,7 @@ fun FeatureItemContent(
             .clickable(
                 onClickLabel = stringResource(R.string.onyx_open_feature, feature.title)
             ) {
-                context.startActivity(Intent(context, feature.activityClass))
+                feature.launch(context)
             }
             .semantics { role = Role.Button }
             .padding(horizontal = 20.dp, vertical = 18.dp),
@@ -687,8 +798,16 @@ fun FeatureItemContent(
 
 @Composable
 private fun FeatureIcon(iconRes: Int, isGrouped: Boolean = false) {
-    val targetBgColor = if (isGrouped) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.primary
-    val iconTint = if (isGrouped) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary
+    val targetBgColor = if (isGrouped) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.primaryContainer
+    }
+    val iconTint = if (isGrouped) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    }
 
     val cornerRadius by animateDpAsState(
         targetValue = if (isGrouped) ExpressiveShapes.CornerExtraLarge else ExpressiveShapes.CornerLarge,

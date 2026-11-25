@@ -5,24 +5,26 @@
 package org.lineageos.settings.battery
 
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.BatteryChargingFull
+import androidx.compose.material.icons.outlined.BatteryStd
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -38,19 +40,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.lineageos.settings.PartsComposeActivity
 import org.lineageos.settings.R
-import org.lineageos.settings.ui.theme.ExpressiveShapes
+import org.lineageos.settings.ui.components.ExpressiveHeroCard
+import org.lineageos.settings.ui.components.ExpressiveIconContainer
+import org.lineageos.settings.ui.components.ExpressiveSectionLabel
+import org.lineageos.settings.ui.components.ExpressiveSegmentCard
+import org.lineageos.settings.ui.components.ExpressiveTopBar
+import org.lineageos.settings.ui.components.ExpressiveValuePill
 import org.lineageos.settings.ui.theme.ExpressiveTheme
 import org.lineageos.settings.utils.FileUtils
 
-/**
- * Motorola (mmi) battery controls: charge limit through the battery
- * charge_control_{start,end}_threshold nodes, bypass charging, charge
- * current limit, plus health telemetry.
- */
 class BatteryActivity : PartsComposeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,7 +81,6 @@ private const val CURRENT_LIMIT_MAX = "$BATTERY/charge_control_limit_max"
 
 private const val MIN_LIMIT = 60
 private const val MAX_LIMIT = 100
-// Resume charging this many percent below the limit.
 private const val HYSTERESIS = 5
 
 private fun readNode(name: String): String? =
@@ -107,7 +111,6 @@ private fun applyLimit(limit: Int) {
         FileUtils.writeLine(START_THRESHOLD, (limit - HYSTERESIS).toString())
         FileUtils.writeLine(END_THRESHOLD, limit.toString())
     } else {
-        // 0 = no limit
         FileUtils.writeLine(START_THRESHOLD, "0")
         FileUtils.writeLine(END_THRESHOLD, "0")
     }
@@ -116,6 +119,7 @@ private fun applyLimit(limit: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BatteryScreen(onBackPressed: () -> Unit) {
+    val view = LocalView.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val initial = readLimit()
     var enabled by remember { mutableStateOf(initial in MIN_LIMIT until MAX_LIMIT) }
@@ -125,121 +129,149 @@ fun BatteryScreen(onBackPressed: () -> Unit) {
     var bypass by remember { mutableStateOf(readBypass()) }
     val currentMax = remember { readCurrentLimitMax() }
     var currentLevel by remember { mutableFloatStateOf(readCurrentLimit().toFloat()) }
+    val healthPct = remember { readNode("state_of_health")?.let { "$it%" } }
+    val cycles = remember { readNode("cycle_count") }
+    val chargeType = remember { readNode("charge_type") }
+    val chargeRate = remember { readNode("charge_rate") }
+
+    val controlCount = if (currentMax > 0) 3 else 2
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.battery_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.onyx_navigate_back)
-                        )
-                    }
-                },
+            ExpressiveTopBar(
+                title = stringResource(R.string.battery_title),
+                backContentDescription = stringResource(R.string.onyx_navigate_back),
+                onBackPressed = onBackPressed,
                 scrollBehavior = scrollBehavior
             )
         }
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = ExpressiveShapes.ShapeExtraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ExpressiveHeroCard(
+                    title = healthPct ?: stringResource(R.string.battery_title),
+                    subtitle = stringResource(R.string.onyx_battery_summary),
+                    icon = Icons.Outlined.BatteryChargingFull,
+                    badge = cycles?.let { "${stringResource(R.string.battery_cycles)}: $it" }
+                )
+            }
+
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    ExpressiveSegmentCard(index = 0, count = controlCount) {
                         Row(
                             Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(
-                                stringResource(R.string.battery_limit_title),
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                            ExpressiveIconContainer(Icons.Outlined.BatteryStd, active = enabled)
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.battery_limit_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    stringResource(R.string.battery_limit_summary),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             Switch(checked = enabled, onCheckedChange = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                 enabled = it
                                 applyLimit(if (it) limit.toInt() else 0)
                             })
                         }
-                        Text(
-                            stringResource(R.string.battery_limit_summary),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        if (enabled) {
-                            Text("${limit.toInt()}%", style = MaterialTheme.typography.titleLarge)
-                            Slider(
-                                value = limit,
-                                onValueChange = { limit = it },
-                                onValueChangeFinished = { applyLimit(limit.toInt()) },
-                                valueRange = MIN_LIMIT.toFloat()..(MAX_LIMIT - 1).toFloat()
-                            )
+                        AnimatedVisibility(visible = enabled) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        stringResource(R.string.battery_limit_title),
+                                        style = MaterialTheme.typography.labelLarge
+                                    )
+                                    ExpressiveValuePill("${limit.toInt()}%")
+                                }
+                                Slider(
+                                    value = limit,
+                                    onValueChange = { limit = it },
+                                    onValueChangeFinished = { applyLimit(limit.toInt()) },
+                                    valueRange = MIN_LIMIT.toFloat()..(MAX_LIMIT - 1).toFloat()
+                                )
+                            }
                         }
                     }
-                }
-            }
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = ExpressiveShapes.ShapeExtraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+
+                    ExpressiveSegmentCard(index = 1, count = controlCount) {
                         Row(
                             Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(
-                                stringResource(R.string.battery_bypass_title),
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                            ExpressiveIconContainer(Icons.Outlined.Bolt, active = bypass)
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.battery_bypass_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    stringResource(R.string.battery_bypass_summary),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             Switch(checked = bypass, onCheckedChange = {
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                 bypass = it
                                 applyBypass(it)
                             })
                         }
-                        Text(
-                            stringResource(R.string.battery_bypass_summary),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
                     }
-                }
-            }
-            if (currentMax > 0) {
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = ExpressiveShapes.ShapeExtraLarge,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
-                        )
-                    ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                stringResource(R.string.battery_current_title),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            Text(
-                                stringResource(R.string.battery_current_summary),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Text(
-                                if (currentLevel.toInt() == 0) stringResource(R.string.battery_current_full)
-                                else "${currentLevel.toInt()} / $currentMax",
-                                style = MaterialTheme.typography.titleLarge
-                            )
+
+                    if (currentMax > 0) {
+                        ExpressiveSegmentCard(index = 2, count = controlCount) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                ExpressiveIconContainer(
+                                    Icons.Outlined.Speed,
+                                    active = currentLevel.toInt() > 0
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        stringResource(R.string.battery_current_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        stringResource(R.string.battery_current_summary),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                ExpressiveValuePill(
+                                    if (currentLevel.toInt() == 0) {
+                                        stringResource(R.string.battery_current_full)
+                                    } else {
+                                        "${currentLevel.toInt()} / $currentMax"
+                                    }
+                                )
+                            }
                             Slider(
                                 value = currentLevel,
                                 onValueChange = { currentLevel = it },
@@ -251,20 +283,20 @@ fun BatteryScreen(onBackPressed: () -> Unit) {
                     }
                 }
             }
+
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = ExpressiveShapes.ShapeExtraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        InfoRow(stringResource(R.string.battery_health), readNode("state_of_health")?.let { "$it%" })
-                        InfoRow(stringResource(R.string.battery_cycles), readNode("cycle_count"))
-                        InfoRow(stringResource(R.string.battery_charge_type), readNode("charge_type"))
-                        InfoRow(stringResource(R.string.battery_charge_rate), readNode("charge_rate"))
-                    }
+                ExpressiveSectionLabel(stringResource(R.string.battery_health).uppercase())
+            }
+
+            item {
+                ExpressiveSegmentCard(index = 0, count = 1) {
+                    InfoRow(stringResource(R.string.battery_health), healthPct)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    InfoRow(stringResource(R.string.battery_cycles), cycles)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    InfoRow(stringResource(R.string.battery_charge_type), chargeType)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    InfoRow(stringResource(R.string.battery_charge_rate), chargeRate)
                 }
             }
         }
@@ -273,8 +305,20 @@ fun BatteryScreen(onBackPressed: () -> Unit) {
 
 @Composable
 private fun InfoRow(label: String, value: String?) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        Text(value ?: "-", style = MaterialTheme.typography.bodyLarge)
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            value ?: "-",
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            fontWeight = FontWeight.Medium
+        )
     }
 }

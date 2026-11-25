@@ -7,7 +7,9 @@ import org.lineageos.settings.gpumanager.GpuManagerUtils
 import org.lineageos.settings.gpumanager.GpuManagerViewModel
 import org.lineageos.settings.kernelmanager.KernelManagerUtils
 import org.lineageos.settings.kernelmanager.KernelManagerViewModel
+import org.lineageos.settings.kprofiles.KProfilesUtils
 import org.lineageos.settings.memory.MemoryTuning
+import org.lineageos.settings.profiles.AppProfileMonitorService
 
 class ApplyOnBootReceiver : BroadcastReceiver() {
 
@@ -18,6 +20,8 @@ class ApplyOnBootReceiver : BroadcastReceiver() {
                 applyKernelSettings(context)
                 applyGpuSettings(context)
                 MemoryTuning.apply(context)
+                KProfilesUtils.applyOnBoot(context)
+                AppProfileMonitorService.syncServiceState(context)
             }
         }
     }

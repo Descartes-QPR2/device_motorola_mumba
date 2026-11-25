@@ -4,6 +4,7 @@
  */
 package org.lineageos.settings.profiles
 
+import android.app.ActivityManager
 import android.app.ActivityTaskManager
 import android.app.Service
 import android.app.TaskStackListener
@@ -45,7 +46,12 @@ class AppProfileMonitorService : Service() {
 
     private val taskStackListener = object : TaskStackListener() {
         override fun onTaskStackChanged() {
-            handler.post { evaluateForeground() }
+            handler.post { evaluateForeground(null) }
+        }
+
+        override fun onTaskMovedToFront(taskInfo: ActivityManager.RunningTaskInfo) {
+            val pkg = taskInfo.topActivity?.packageName
+            handler.post { evaluateForeground(pkg) }
         }
     }
 
@@ -56,7 +62,7 @@ class AppProfileMonitorService : Service() {
                     restoreRefreshRate()
                     restoreThermalProfile()
                 }
-                Intent.ACTION_SCREEN_ON -> handler.post { evaluateForeground() }
+                Intent.ACTION_SCREEN_ON -> handler.post { evaluateForeground(null) }
             }
         }
     }
@@ -79,11 +85,11 @@ class AppProfileMonitorService : Service() {
         }
         registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
 
-        handler.post { evaluateForeground() }
+        handler.post { evaluateForeground(null) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        handler.post { evaluateForeground() }
+        handler.post { evaluateForeground(null) }
         return START_STICKY
     }
 
@@ -102,7 +108,7 @@ class AppProfileMonitorService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun evaluateForeground() {
+    private fun evaluateForeground(hintPkg: String?) {
         val rrOn = prefs.refreshRateEnabled
         val thermalOn = prefs.thermalEnabled
         if (!rrOn && !thermalOn) {
@@ -117,7 +123,7 @@ class AppProfileMonitorService : Service() {
             return
         }
 
-        val foreground = focusedPackageName()
+        val foreground = hintPkg ?: focusedPackageName()
 
         if (rrOn && foreground != null) {
             val targetHz = prefs.getAppRefreshRate(foreground)

@@ -7,6 +7,7 @@ package org.lineageos.settings.memory
 import android.content.Context
 import android.os.Bundle
 import android.os.SystemProperties
+import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,15 +19,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -37,15 +36,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.io.File
 import org.lineageos.settings.PartsComposeActivity
 import org.lineageos.settings.R
-import org.lineageos.settings.ui.theme.ExpressiveShapes
+import org.lineageos.settings.ui.components.ExpressiveHeroCard
+import org.lineageos.settings.ui.components.ExpressiveIconContainer
+import org.lineageos.settings.ui.components.ExpressiveSegmentCard
+import org.lineageos.settings.ui.components.ExpressiveTopBar
+import org.lineageos.settings.ui.components.ExpressiveValuePill
 import org.lineageos.settings.ui.theme.ExpressiveTheme
 
 class MemoryActivity : PartsComposeActivity() {
@@ -118,6 +125,7 @@ private fun zramRatio(): String? {
 @Composable
 fun MemoryScreen(onBackPressed: () -> Unit) {
     val context = LocalContext.current
+    val view = LocalView.current
     val prefs = remember {
         context.applicationContext.getSharedPreferences(MemoryTuning.PREFS, Context.MODE_PRIVATE)
     }
@@ -134,6 +142,13 @@ fun MemoryScreen(onBackPressed: () -> Unit) {
         )
     }
 
+    val memTotal = remember { meminfoKb("MemTotal") }
+    val memAvail = remember { meminfoKb("MemAvailable") }
+    val swapTotal = remember { meminfoKb("SwapTotal") }
+    val swapFree = remember { meminfoKb("SwapFree") }
+    val algo = remember { zramAlgorithm() }
+    val ratio = remember { zramRatio() }
+
     fun save() {
         prefs.edit()
             .putInt(MemoryTuning.KEY_SWAPPINESS, swappiness.toInt())
@@ -144,85 +159,121 @@ fun MemoryScreen(onBackPressed: () -> Unit) {
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.memory_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.onyx_navigate_back)
-                        )
-                    }
-                },
+            ExpressiveTopBar(
+                title = stringResource(R.string.memory_title),
+                backContentDescription = stringResource(R.string.onyx_navigate_back),
+                onBackPressed = onBackPressed,
                 scrollBehavior = scrollBehavior
             )
         }
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                MemoryCard {
-                    InfoRow(stringResource(R.string.memory_ram), formatMb(meminfoKb("MemTotal")))
-                    InfoRow(stringResource(R.string.memory_available), formatMb(meminfoKb("MemAvailable")))
-                    val swapTotal = meminfoKb("SwapTotal")
-                    val swapFree = meminfoKb("SwapFree")
+                ExpressiveHeroCard(
+                    title = formatMb(memTotal),
+                    subtitle = "${stringResource(R.string.memory_available)}: ${formatMb(memAvail)}",
+                    icon = Icons.Outlined.Memory,
+                    badge = algo?.let { "ZRAM • $it" }
+                )
+            }
+
+            item {
+                ExpressiveSegmentCard(index = 0, count = 1) {
+                    InfoRow(stringResource(R.string.memory_ram), formatMb(memTotal))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    InfoRow(stringResource(R.string.memory_available), formatMb(memAvail))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     InfoRow(stringResource(R.string.memory_swap), formatMb(swapTotal))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     InfoRow(
                         stringResource(R.string.memory_swap_used),
                         formatMb(if (swapTotal != null && swapFree != null) swapTotal - swapFree else null)
                     )
-                    InfoRow(stringResource(R.string.memory_zram_algorithm), zramAlgorithm())
-                    InfoRow(stringResource(R.string.memory_zram_ratio), zramRatio())
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    InfoRow(stringResource(R.string.memory_zram_algorithm), algo)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    InfoRow(stringResource(R.string.memory_zram_ratio), ratio)
                 }
             }
+
             item {
-                MemoryCard {
-                    Text(
-                        stringResource(R.string.memory_swappiness_title),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Text(
-                        stringResource(R.string.memory_swappiness_summary),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text("${swappiness.toInt()}", style = MaterialTheme.typography.titleLarge)
-                    Slider(
-                        value = swappiness,
-                        onValueChange = { swappiness = it },
-                        onValueChangeFinished = { save() },
-                        valueRange = 0f..200f,
-                        steps = 19
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    ExpressiveSegmentCard(index = 0, count = 2) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            ExpressiveIconContainer(Icons.Outlined.Tune)
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.memory_swappiness_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    stringResource(R.string.memory_swappiness_summary),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            ExpressiveValuePill("${swappiness.toInt()}")
+                        }
+                        Slider(
+                            value = swappiness,
+                            onValueChange = { swappiness = it },
+                            onValueChangeFinished = { save() },
+                            valueRange = 0f..200f,
+                            steps = 19
+                        )
+                    }
+
+                    ExpressiveSegmentCard(index = 1, count = 2) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            ExpressiveIconContainer(Icons.Outlined.Tune)
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.memory_cache_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    stringResource(R.string.memory_cache_summary),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            ExpressiveValuePill("${cachePressure.toInt()}")
+                        }
+                        Slider(
+                            value = cachePressure,
+                            onValueChange = { cachePressure = it },
+                            onValueChangeFinished = { save() },
+                            valueRange = 50f..200f,
+                            steps = 14
+                        )
+                    }
                 }
             }
+
             item {
-                MemoryCard {
-                    Text(
-                        stringResource(R.string.memory_cache_title),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Text(
-                        stringResource(R.string.memory_cache_summary),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text("${cachePressure.toInt()}", style = MaterialTheme.typography.titleLarge)
-                    Slider(
-                        value = cachePressure,
-                        onValueChange = { cachePressure = it },
-                        onValueChangeFinished = { save() },
-                        valueRange = 50f..200f,
-                        steps = 14
-                    )
-                }
-            }
-            item {
-                Button(
+                FilledTonalButton(
                     modifier = Modifier.fillMaxWidth(),
+                    shape = CircleShape,
                     onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                         swappiness = MemoryTuning.DEFAULT_SWAPPINESS.toFloat()
                         cachePressure = MemoryTuning.DEFAULT_CACHE_PRESSURE.toFloat()
                         save()
@@ -236,24 +287,21 @@ fun MemoryScreen(onBackPressed: () -> Unit) {
 }
 
 @Composable
-private fun MemoryCard(content: @Composable () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = ExpressiveShapes.ShapeExtraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            content()
-        }
-    }
-}
-
-@Composable
 private fun InfoRow(label: String, value: String?) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        Text(value ?: "-", style = MaterialTheme.typography.bodyLarge)
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            value ?: "-",
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            fontWeight = FontWeight.Medium
+        )
     }
 }

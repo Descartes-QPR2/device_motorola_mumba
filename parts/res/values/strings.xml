@@ -140,6 +140,10 @@
     <string name="onyx_thermal_engine_summary">Choose per-app thermal profiles</string>
     <string name="onyx_display_labs_title">Display saturation</string>
     <string name="onyx_display_labs_summary">Adjust display color saturation</string>
+    <string name="display_features_title">Display features</string>
+    <string name="onyx_display_features_summary">CABC backlight, FPS overlay and panel info</string>
+    <string name="game_mode_title">Game mode</string>
+    <string name="onyx_game_mode_summary">Performance profile, refresh lock and bypass charging</string>
     <string name="onyx_clear_speaker_summary">Play audio through the speaker</string>
 
 
@@ -170,4 +174,58 @@
     <string name="battery_charge_type">Charge type</string>
     <string name="battery_charge_rate">Charge rate</string>
     <string name="onyx_battery_summary">Charge limit, bypass charging and battery health</string>
+
+    <!-- KProfiles -->
+    <string name="kprofiles_title">KProfiles</string>
+    <string name="onyx_kprofiles_summary">Kernel performance and power profiles</string>
+    <string name="kprofiles_hero_summary">Active kernel tuning profile</string>
+    <string name="kprofiles_not_supported">KProfiles kernel interface is not available</string>
+    <string name="kprofiles_auto_title">Auto KProfiles</string>
+    <string name="kprofiles_auto_summary">Automatically drop to battery profile when the screen turns off</string>
+    <string name="kprofiles_modes_header">Profile mode</string>
+    <string name="kprofiles_mode_disabled">Disabled</string>
+    <string name="kprofiles_mode_disabled_summary">Use default kernel scheduling without KProfiles overrides</string>
+    <string name="kprofiles_mode_battery">Battery</string>
+    <string name="kprofiles_mode_battery_summary">Favor efficiency and lower clocks for longer battery life</string>
+    <string name="kprofiles_mode_balanced">Balanced</string>
+    <string name="kprofiles_mode_balanced_summary">Balanced responsiveness and power consumption</string>
+    <string name="kprofiles_mode_performance">Performance</string>
+    <string name="kprofiles_mode_performance_summary">Prioritize peak responsiveness and sustained throughput</string>
+    <string name="kprofiles_info_footer">You can also add the KProfiles Quick Settings tile to cycle modes from the shade.</string>
+
+    <!-- UFS Storage Health -->
+    <string name="storage_health_title">Storage health</string>
+    <string name="onyx_storage_health_summary">UFS wear level, health and controller info</string>
+    <string name="storage_health_of_total">of %1$s used • %2$s free</string>
+    <string name="storage_ufs_details">UFS controller details</string>
+    <string name="storage_ufs_model">Storage model</string>
+    <string name="storage_ufs_rev">Firmware revision</string>
+    <string name="storage_ufs_hid_color">HID status</string>
+    <string name="storage_health_readonly_footer">Read-only UFS health telemetry. Android automatically manages background UFS maintenance while the device is idle.</string>
+
+    <!-- Live System Telemetry -->
+    <string name="telemetry_title">Live telemetry</string>
+    <string name="onyx_telemetry_summary">Real-time CPU, GPU, battery and RAM monitor</string>
+    <string name="telemetry_cpu_section">CPU clusters</string>
+    <string name="telemetry_batt_temp">Battery temp</string>
+    <string name="telemetry_power">Power draw</string>
+    <string name="telemetry_level">Level</string>
+    <string name="telemetry_voltage">Voltage</string>
+    <string name="telemetry_current">Current</string>
+
+    <!-- Per-App Refresh Rate & Profiles -->
+    <string name="refresh_rate_title">Per-app refresh rate</string>
+    <string name="onyx_refresh_rate_summary">Choose 60Hz, 90Hz or 120Hz per app</string>
+    <string name="refresh_rate_enable">Enable per-app refresh rate</string>
+    <string name="refresh_rate_summary">Automatically switch display refresh rate for configured apps</string>
+    <string name="refresh_rate_auto">Auto</string>
+    <string name="profiles_search_hint">Search apps…</string>
+    <string name="profiles_filter_all">All</string>
+    <string name="profiles_filter_configured">Configured</string>
+
+    <!-- Shortcuts -->
+    <string name="dolby_shortcut_title">Dolby Atmos</string>
+    <string name="onyx_dolby_summary">Spatial sound profiles and equalizer</string>
+    <string name="moto_gestures_title">Moto gestures</string>
+    <string name="onyx_moto_gestures_summary">Chop for torch, twist for camera and doze gestures</string>
 </resources>
