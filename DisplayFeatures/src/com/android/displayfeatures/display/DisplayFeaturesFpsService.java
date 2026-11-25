@@ -50,13 +50,13 @@ import java.lang.Math;
 
 public class DisplayFeaturesFpsService extends Service {
 
-    private View mView;
+    private FPSView mView;
     private Thread mCurFPSThread;
     private final String TAG = "DisplayFeaturesFpsService";
     private String mFps = null;
 
     private DisplayFeaturesConfig mConfig;
-    private final String mFpsPath;
+    private String mFpsPath;
     private WindowManager.LayoutParams mParams;
     private WindowManager mWindowManager;
 
@@ -64,8 +64,6 @@ public class DisplayFeaturesFpsService extends Service {
 
     public DisplayFeaturesFpsService() {
         super();
-        mConfig = DisplayFeaturesConfig.getInstance(this);
-        mFpsPath = mConfig.getFpsPath();
     }
 
     private class FPSView extends View {
@@ -220,6 +218,8 @@ public class DisplayFeaturesFpsService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        mConfig = DisplayFeaturesConfig.getInstance(this);
+        mFpsPath = mConfig.getFpsPath();
 
         mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         mView = new FPSView(this);
@@ -316,8 +316,9 @@ public class DisplayFeaturesFpsService extends Service {
     }
 
     private void startThread() {
+        if (mView == null) return;
         Log.d(TAG, "started CurFPSThread");
-        mCurFPSThread = new CurFPSThread(mView.getHandler(), mFpsPath);
+        mCurFPSThread = new CurFPSThread(mView.mCurFPSHandler, mFpsPath);
         mCurFPSThread.start();
         broadcastServiceState(true);
     }
