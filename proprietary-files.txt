@@ -19,7 +19,6 @@ vendor/etc/acdbdata/parrot_qrd_retin/QRD_workspaceFileXml.qwsp
 # Audio - configs
 vendor/etc/aualgo/aualgo_comp_azs.conf
 vendor/etc/audio_ext_spkr.conf
-vendor/etc/audio/audio_module_config_primary.xml
 vendor/etc/audio/sku_parrot/mixer_paths_parrot_qrd.xml
 vendor/etc/audio/sku_parrot/resourcemanager_parrot_qrd.xml
 vendor/etc/audio/sku_parrotlite/mixer_paths_parrot_qrd.xml
