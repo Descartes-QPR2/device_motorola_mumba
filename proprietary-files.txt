@@ -20,10 +20,7 @@ vendor/etc/acdbdata/parrot_qrd_retin/QRD_workspaceFileXml.qwsp
 vendor/etc/aualgo/aualgo_comp_azs.conf
 vendor/etc/audio_ext_spkr.conf
 vendor/etc/audio/sku_parrot/mixer_paths_parrot_qrd.xml
-vendor/etc/audio/sku_parrot/resourcemanager_parrot_qrd.xml
 vendor/etc/audio/sku_parrotlite/mixer_paths_parrot_qrd.xml
-vendor/etc/audio/sku_parrotlite/resourcemanager_parrot_qrd.xml
-vendor/etc/usecaseKvManager.xml
 
 # Audio - firmware
 vendor/firmware/aw963xx_reg_0.bin
