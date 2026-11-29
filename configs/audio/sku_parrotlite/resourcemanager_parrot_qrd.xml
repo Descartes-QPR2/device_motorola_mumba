@@ -85,6 +85,7 @@
         <lpm_supported_streams>
             <lpm_supported_stream>PAL_STREAM_LOW_LATENCY</lpm_supported_stream>
             <lpm_supported_stream>PAL_STREAM_ULTRA_LOW_LATENCY</lpm_supported_stream>
+            <lpm_supported_stream>PAL_STREAM_SPATIAL_AUDIO</lpm_supported_stream>
         </lpm_supported_streams>
     </config_lpm>
     <config_gapless key="gapless_supported" value="1"/>
