@@ -1,41 +1,13 @@
-<PreferenceScreen
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/core_control_title">
 
-    <SwitchPreferenceCompat
-        android:key="core_0"
-        android:title="@string/core_0" />
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="core_control_intro"
+        android:title="@string/core_control_description" />
 
-    <SwitchPreferenceCompat
-        android:key="core_1"
-        android:title="@string/core_1" />
-
-    <SwitchPreferenceCompat
-        android:key="core_2"
-        android:title="@string/core_2" />
-
-    <SwitchPreferenceCompat
-        android:key="core_3"
-        android:title="@string/core_3" />
-
-    <SwitchPreferenceCompat
-        android:key="core_4"
-        android:title="@string/core_4" />
-
-    <SwitchPreferenceCompat
-        android:key="core_5"
-        android:title="@string/core_5" />
-
-    <SwitchPreferenceCompat
-        android:key="core_6"
-        android:title="@string/core_6" />
-
-    <SwitchPreferenceCompat
-        android:key="core_7"
-        android:title="@string/core_7" />
-
-    <com.android.settingslib.widget.FooterPreference
-        android:key="footer"
-        android:title="@string/core_control_description"
-        android:selectable="false" />
 </PreferenceScreen>

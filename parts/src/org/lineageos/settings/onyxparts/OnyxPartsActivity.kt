@@ -1,45 +1,44 @@
 /*
- * Copyright (C) 2026 zylhdrXP
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * SPDX-FileCopyrightText: The LineageOS Project
+ * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.lineageos.settings.onyxparts
 
+import android.content.Intent
 import android.os.Bundle
-import org.lineageos.settings.PartsComposeActivity
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.preference.Preference
+import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
+import com.android.settingslib.widget.SettingsBasePreferenceFragment
+import org.lineageos.settings.R
 
-class OnyxPartsActivity : PartsComposeActivity() {
-
+class OnyxPartsActivity : CollapsingToolbarBaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        enableEdgeToEdge()
-
-        setContent {
-            // [Predictive Back §4] Replace raw onBackPressed = { finish() } with BackHandler
-            // so the Android 14+ (API 34+) OnBackPressedDispatcher predictive back gesture
-            // animation runs correctly before the activity finishes.
-            BackHandler {
-                finish()
-            }
-
-            OnyxDashboard(
-                onBackPressed = { finish() }
-            )
+        if (savedInstanceState == null) {
+            supportFragmentManager
+                .beginTransaction()
+                .replace(
+                    com.android.settingslib.collapsingtoolbar.R.id.content_frame,
+                    OnyxPartsFragment()
+                )
+                .commit()
         }
+    }
+}
+
+class OnyxPartsFragment : SettingsBasePreferenceFragment() {
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        setPreferencesFromResource(R.xml.mumba_parts_main, rootKey)
+        hideIfMissing("game_mode")
+        hideIfMissing("display_features")
+        hideIfMissing("dolby")
+        hideIfMissing("moto_gestures")
+    }
+
+    private fun hideIfMissing(key: String) {
+        val pref = findPreference<Preference>(key) ?: return
+        val intent: Intent = pref.intent ?: return
+        val resolved = requireContext().packageManager.resolveActivity(intent, 0)
+        pref.isVisible = resolved != null
     }
 }

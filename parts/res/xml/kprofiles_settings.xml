@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/kprofiles_title">
+
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="kprofiles_intro"
+        android:title="@string/onyx_kprofiles_summary" />
+
+    <PreferenceCategory
+        android:key="kprofiles_mode_category"
+        android:title="@string/kprofiles_modes_header">
+
+        <com.android.settingslib.widget.SegmentedButtonPreference
+            android:key="kprofiles_mode"
+            android:persistent="false" />
+
+        <Preference
+            android:key="kprofiles_mode_summary"
+            android:icon="@drawable/ic_info_outline"
+            android:title="@string/kprofiles_hero_summary"
+            android:selectable="false"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="kprofiles_auto_category"
+        android:title="@string/kprofiles_auto_title">
+
+        <SwitchPreferenceCompat
+            android:key="kprofiles_auto"
+            android:icon="@drawable/ic_tune"
+            android:title="@string/kprofiles_auto_title"
+            android:summary="@string/kprofiles_auto_summary"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="kprofiles_footer"
+        android:title="@string/kprofiles_info_footer"
+        android:selectable="false" />
+
+</PreferenceScreen>

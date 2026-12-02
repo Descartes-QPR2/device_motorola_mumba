@@ -27,4 +27,6 @@
     <string name="gamemode_badge_game">Game</string>
     <string name="gamemode_empty_apps">No matching apps found</string>
     <string name="gamemode_loading">Loading installed apps…</string>
+    <string name="custom_seekbar_reset">Reset to default</string>
+    <string name="gamemode_bypass_min_title">Minimum battery level for bypass</string>
 </resources>

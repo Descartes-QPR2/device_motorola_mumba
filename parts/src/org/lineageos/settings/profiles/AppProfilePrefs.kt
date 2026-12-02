@@ -7,17 +7,12 @@ package org.lineageos.settings.profiles
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 
 data class InstalledAppItem(
     val label: String,
     val pkg: String,
-    val icon: ImageBitmap?
+    val icon: Drawable?
 )
 
 enum class ThermalProfile(val key: String) {
@@ -112,21 +107,8 @@ fun loadLaunchableApps(context: Context): List<InstalledAppItem> {
         .distinctBy { it.packageName }
         .filter { it.packageName != context.packageName }
         .map { info ->
-            val icon = runCatching { drawableToImageBitmap(info.loadIcon(pm)) }.getOrNull()
+            val icon = runCatching { info.loadIcon(pm) }.getOrNull()
             InstalledAppItem(info.loadLabel(pm).toString(), info.packageName, icon)
         }
         .sortedBy { it.label.lowercase() }
-}
-
-private fun drawableToImageBitmap(drawable: Drawable, sizePx: Int = 96): ImageBitmap? {
-    return runCatching {
-        if (drawable is BitmapDrawable && drawable.bitmap != null) {
-            return drawable.bitmap.asImageBitmap()
-        }
-        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, canvas.width, canvas.height)
-        drawable.draw(canvas)
-        bitmap.asImageBitmap()
-    }.getOrNull()
 }

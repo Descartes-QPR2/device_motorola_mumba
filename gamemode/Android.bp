@@ -5,30 +5,25 @@
 
 android_app {
     name: "MumbaGameMode",
-    srcs: ["src/**/*.kt"],
+    defaults: [
+        "SettingsLibDefaults",
+    ],
+    srcs: [
+        "src/**/*.kt",
+        "src/**/*.java",
+    ],
     resource_dirs: ["res"],
     certificate: "platform",
     platform_apis: true,
     privileged: true,
     system_ext_specific: true,
-    use_embedded_native_libs: true,
     static_libs: [
-        "androidx.activity_activity-compose",
-        "androidx.compose.animation_animation",
-        "androidx.compose.animation_animation-core",
-        "androidx.compose.foundation_foundation",
-        "androidx.compose.material3_material3",
-        "androidx.compose.material_material-icons-core",
-        "androidx.compose.material_material-icons-extended",
-        "androidx.compose.runtime_runtime",
-        "androidx.compose.ui_ui",
+        "SettingsLib",
         "androidx.core_core",
-        "kotlinx-coroutines-core",
+        "androidx.preference_preference",
     ],
     kotlincflags: [
         "-Xjvm-default=all",
-        "-opt-in=kotlin.RequiresOptIn",
-        "-P plugin:androidx.compose.compiler.plugins.kotlin:sourceInformation=true",
     ],
     optimize: {
         enabled: false,

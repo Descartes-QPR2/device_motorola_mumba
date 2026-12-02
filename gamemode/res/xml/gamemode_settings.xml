@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/gamemode_title">
+
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="gamemode_intro"
+        android:title="@string/gamemode_summary" />
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="gamemode_enable"
+        android:title="@string/gamemode_enable"
+        android:persistent="false" />
+
+    <PreferenceCategory
+        android:key="gamemode_profile_category"
+        android:title="@string/gamemode_section_profile">
+
+        <SwitchPreferenceCompat
+            android:key="gamemode_perf"
+            android:icon="@drawable/ic_speed"
+            android:title="@string/gamemode_perf_title"
+            android:summary="@string/gamemode_perf_summary"
+            android:persistent="false" />
+
+        <SwitchPreferenceCompat
+            android:key="gamemode_refresh"
+            android:icon="@drawable/ic_tune"
+            android:title="@string/gamemode_refresh_title"
+            android:summary="@string/gamemode_refresh_summary"
+            android:persistent="false" />
+
+        <SwitchPreferenceCompat
+            android:key="gamemode_bypass"
+            android:icon="@drawable/ic_bypass_charging"
+            android:title="@string/gamemode_bypass_title"
+            android:summary="@string/gamemode_bypass_summary"
+            android:persistent="false" />
+
+        <org.lostsignal.gamemode.CustomSeekBarPreference
+            android:key="gamemode_bypass_min"
+            android:title="@string/gamemode_bypass_min_title"
+            android:max="95"
+            app:min="20"
+            app:interval="5"
+            app:units="%"
+            android:defaultValue="60"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="gamemode_apps_category"
+        android:title="@string/gamemode_games_title" />
+
+</PreferenceScreen>

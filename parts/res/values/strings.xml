@@ -228,4 +228,54 @@
     <string name="onyx_dolby_summary">Spatial sound profiles and equalizer</string>
     <string name="moto_gestures_title">Moto gestures</string>
     <string name="onyx_moto_gestures_summary">Chop for torch, twist for camera and doze gestures</string>
+
+    <!-- Material 3 Expressive SettingsLib UI -->
+    <string name="custom_seekbar_reset">Reset to default</string>
+    <string name="parts_category_performance">Performance &amp; Kernel</string>
+    <string name="parts_category_display_audio">Display &amp; Audio</string>
+    <string name="parts_category_battery_storage">Battery &amp; Storage</string>
+    <string name="parts_category_gaming_profiles">Gaming &amp; Per-App Profiles</string>
+
+    <string name="kernel_cpu_category_title">CPU</string>
+    <string name="kernel_gpu_category_title">GPU</string>
+    <string name="kernel_general_category_title">General</string>
+    <string name="kernel_reset_title">Reset to defaults</string>
+    <string name="kernel_core_control_summary">%1$d of %2$d cores online</string>
+    <string name="kernel_core_title">Core %d</string>
+    <string name="kernel_core_always_on">Always online</string>
+    <string name="kernel_core_online">Online</string>
+    <string name="kernel_core_offline">Offline</string>
+    <string name="kernel_core_min_little_toast">At least 1 little core must remain online</string>
+
+    <string name="gpu_min_freq_title">Minimum frequency</string>
+    <string name="gpu_max_freq_title">Maximum frequency</string>
+    <string name="gpu_governor_title">GPU governor</string>
+    <string name="gpu_status_title">Live GPU status</string>
+
+    <string name="battery_controls_category">Charging controls</string>
+    <string name="battery_limit_level_title">Stop charging at</string>
+    <string name="battery_status_title">Battery health &amp; status</string>
+    <string name="battery_apply_on_boot_summary">Restore charge limit, bypass and current limit on boot</string>
+
+    <string name="memory_status_category">Memory &amp; ZRAM status</string>
+    <string name="memory_status_title">Live memory</string>
+    <string name="memory_tuning_category">VM tuning</string>
+
+    <string name="saturation_preset_title">Quick presets</string>
+    <string name="saturation_preset_natural">Natural</string>
+    <string name="saturation_preset_default">Default</string>
+    <string name="saturation_preset_vibrant">Vibrant</string>
+
+    <string name="clear_speaker_enable">Play speaker cleaner</string>
+    <string name="clear_speaker_running">Playing audio sweep (%1$ds remaining)</string>
+
+    <string name="storage_capacity_title">Internal storage</string>
+    <string name="storage_manual_gc_title">Run manual UFS garbage collection</string>
+    <string name="storage_manual_gc_summary">Trigger UFS controller cleanup to reclaim fragmented flash blocks</string>
+    <string name="storage_manual_gc_triggered">UFS manual GC triggered</string>
+    <string name="storage_manual_gc_failed">Manual GC not supported by controller</string>
+
+    <string name="telemetry_gpu_section">GPU</string>
+    <string name="telemetry_battery_section">Battery</string>
+    <string name="telemetry_memory_section">Memory &amp; ZRAM</string>
 </resources>

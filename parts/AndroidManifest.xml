@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
      Copyright (C) 2015-2016 The CyanogenMod Project
-                   2017-2018 The LineageOS Project
+                   2017-2026 The LineageOS Project
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -84,11 +84,10 @@
             </intent-filter>
         </receiver>
 
-        <!-- Onyx Parts -->
+        <!-- Moto Parts main dashboard -->
         <activity
             android:name=".onyxparts.OnyxPartsActivity"
             android:label="@string/onyx_parts_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="true">
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
@@ -107,53 +106,46 @@
                 android:value="-1000000" />
         </activity>
 
-        <!-- Battery (Motorola mmi charge limit) -->
+        <!-- Battery (Motorola mmi charge limit & bypass) -->
         <activity
             android:name=".battery.BatteryActivity"
             android:label="@string/battery_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
         <!-- Memory -->
         <activity
             android:name=".memory.MemoryActivity"
             android:label="@string/memory_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
         <!-- Core Control -->
         <activity
             android:name=".corecontrol.CoreControlActivity"
             android:label="@string/core_control_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
         <!-- Clear Speaker -->
         <activity
             android:name=".speaker.ClearSpeakerActivity"
             android:label="@string/clear_speaker_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
-        
-        <!-- CPU Control -->
+
+        <!-- CPU / Kernel Control -->
         <activity
             android:name=".kernelmanager.KernelManagerActivity"
             android:label="@string/kernel_manager_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
         <!-- GPU Control -->
         <activity
             android:name=".gpumanager.GpuManagerActivity"
             android:label="@string/gpu_manager_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
-        <!-- Display Saturation activity -->
+        <!-- Display Saturation -->
         <activity
             android:name=".saturation.SaturationActivity"
             android:label="@string/saturation_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
         <!-- Display Saturation tile service -->
@@ -172,7 +164,6 @@
         <activity
             android:name=".kprofiles.KProfilesActivity"
             android:label="@string/kprofiles_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
         <service
@@ -190,28 +181,24 @@
         <activity
             android:name=".storage.StorageHealthActivity"
             android:label="@string/storage_health_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
         <!-- Live System Telemetry -->
         <activity
             android:name=".telemetry.TelemetryActivity"
             android:label="@string/telemetry_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
         <!-- Per-App Refresh Rate -->
         <activity
             android:name=".refreshrate.RefreshRateActivity"
             android:label="@string/refresh_rate_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
         <!-- Per-App Thermal Profiles -->
         <activity
             android:name=".thermal.ThermalProfilesActivity"
             android:label="@string/thermal_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
         <!-- Unified Per-App Profile Monitor (Refresh Rate & Thermal) -->

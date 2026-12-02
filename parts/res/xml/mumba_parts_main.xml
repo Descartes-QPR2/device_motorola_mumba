@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/onyx_parts_title">
+
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="parts_intro"
+        android:title="@string/onyx_parts_description" />
+
+    <PreferenceCategory
+        android:key="category_performance"
+        android:title="@string/parts_category_performance">
+
+        <Preference
+            android:key="kernel_manager"
+            android:icon="@drawable/ic_kernel_manager"
+            android:title="@string/kernel_manager_title"
+            android:summary="@string/onyx_kernel_manager_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.kernelmanager.KernelManagerActivity" />
+        </Preference>
+
+        <Preference
+            android:key="gpu_manager"
+            android:icon="@drawable/ic_gpu"
+            android:title="@string/gpu_manager_title"
+            android:summary="@string/onyx_gpu_manager_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.gpumanager.GpuManagerActivity" />
+        </Preference>
+
+        <Preference
+            android:key="core_control"
+            android:icon="@drawable/ic_cpu_core"
+            android:title="@string/core_control_title"
+            android:summary="@string/onyx_core_control_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.corecontrol.CoreControlActivity" />
+        </Preference>
+
+        <Preference
+            android:key="kprofiles"
+            android:icon="@drawable/ic_kprofiles"
+            android:title="@string/kprofiles_title"
+            android:summary="@string/onyx_kprofiles_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.kprofiles.KProfilesActivity" />
+        </Preference>
+
+        <Preference
+            android:key="live_telemetry"
+            android:icon="@drawable/ic_telemetry"
+            android:title="@string/telemetry_title"
+            android:summary="@string/onyx_telemetry_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.telemetry.TelemetryActivity" />
+        </Preference>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_gaming_profiles"
+        android:title="@string/parts_category_gaming_profiles">
+
+        <Preference
+            android:key="game_mode"
+            android:icon="@drawable/ic_game_bar"
+            android:title="@string/game_mode_title"
+            android:summary="@string/onyx_game_mode_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lostsignal.gamemode"
+                android:targetClass="org.lostsignal.gamemode.GameModeActivity" />
+        </Preference>
+
+        <Preference
+            android:key="refresh_rate"
+            android:icon="@drawable/ic_refresh_rate"
+            android:title="@string/refresh_rate_title"
+            android:summary="@string/onyx_refresh_rate_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.refreshrate.RefreshRateActivity" />
+        </Preference>
+
+        <Preference
+            android:key="thermal_profiles"
+            android:icon="@drawable/ic_thermal_settings"
+            android:title="@string/thermal_title"
+            android:summary="@string/onyx_thermal_engine_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.thermal.ThermalProfilesActivity" />
+        </Preference>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_display_audio"
+        android:title="@string/parts_category_display_audio">
+
+        <Preference
+            android:key="display_features"
+            android:icon="@drawable/ic_display_features"
+            android:title="@string/display_features_title"
+            android:summary="@string/onyx_display_features_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="com.android.displayfeatures"
+                android:targetClass="com.android.displayfeatures.display.DisplayFeaturesActivity" />
+        </Preference>
+
+        <Preference
+            android:key="saturation"
+            android:icon="@drawable/ic_saturation_tile"
+            android:title="@string/onyx_display_labs_title"
+            android:summary="@string/onyx_display_labs_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.saturation.SaturationActivity" />
+        </Preference>
+
+        <Preference
+            android:key="dolby"
+            android:icon="@drawable/ic_dolby"
+            android:title="@string/dolby_shortcut_title"
+            android:summary="@string/onyx_dolby_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lunaris.dolby"
+                android:targetClass="org.lunaris.dolby.ui.DolbyActivity" />
+        </Preference>
+
+        <Preference
+            android:key="clear_speaker"
+            android:icon="@drawable/ic_clear_speaker"
+            android:title="@string/clear_speaker_title"
+            android:summary="@string/onyx_clear_speaker_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.speaker.ClearSpeakerActivity" />
+        </Preference>
+
+        <Preference
+            android:key="moto_gestures"
+            android:icon="@drawable/ic_moto_gestures"
+            android:title="@string/moto_gestures_title"
+            android:summary="@string/onyx_moto_gestures_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings.device"
+                android:targetClass="org.lineageos.settings.device.ActionsPreferenceActivity" />
+        </Preference>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_battery_storage"
+        android:title="@string/parts_category_battery_storage">
+
+        <Preference
+            android:key="battery"
+            android:icon="@drawable/ic_charging_settings"
+            android:title="@string/battery_title"
+            android:summary="@string/onyx_battery_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.battery.BatteryActivity" />
+        </Preference>
+
+        <Preference
+            android:key="memory"
+            android:icon="@drawable/ic_memory"
+            android:title="@string/memory_title"
+            android:summary="@string/onyx_memory_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.memory.MemoryActivity" />
+        </Preference>
+
+        <Preference
+            android:key="storage_health"
+            android:icon="@drawable/ic_storage_health"
+            android:title="@string/storage_health_title"
+            android:summary="@string/onyx_storage_health_summary"
+            android:persistent="false">
+            <intent
+                android:targetPackage="org.lineageos.settings"
+                android:targetClass="org.lineageos.settings.storage.StorageHealthActivity" />
+        </Preference>
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

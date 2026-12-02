@@ -25,7 +25,10 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <protected-broadcast android:name="com.android.displayfeatures.display.HBM_SERVICE_CHANGED" />
+    <protected-broadcast android:name="com.android.displayfeatures.display.DC_DIM_SERVICE_CHANGED" />
+    <protected-broadcast android:name="com.android.displayfeatures.display.CABC_SERVICE_CHANGED" />
     <protected-broadcast android:name="com.android.displayfeatures.display.FPS_SERVICE_CHANGED" />
+    <protected-broadcast android:name="com.android.displayfeatures.display.FPS_SETTINGS_CHANGED" />
 
     <application
         android:label="@string/display_features_title"
@@ -45,8 +48,7 @@
         <activity
             android:name=".display.DisplayFeaturesActivity"
             android:exported="true"
-            android:label="@string/display_features_title"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            android:label="@string/display_features_title">
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/>
