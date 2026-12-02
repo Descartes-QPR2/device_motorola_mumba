@@ -21,3 +21,10 @@ genfscon sysfs /kernel/kprofiles/kp_mode u:object_r:sysfs_kprofiles:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/health_descriptor u:object_r:sysfs_ufs_health:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/string_descriptors u:object_r:sysfs_ufs_health:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/ufshid u:object_r:sysfs_ufs_health:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/manual_gc u:object_r:sysfs_ufs_health:s0
+
+# Charger bypass and adaptive charge limit nodes
+genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:mmi,qti-glink-charger/force_usb_suspend u:object_r:vendor_sysfs_battery_supply:s0
+genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:mmi,qti-glink-charger/force_charging_disable u:object_r:vendor_sysfs_battery_supply:s0
+genfscon sysfs /module/qpnp_adaptive_charge/parameters/upper_limit u:object_r:vendor_sysfs_battery_supply:s0
+genfscon sysfs /module/qpnp_adaptive_charge/parameters/lower_limit u:object_r:vendor_sysfs_battery_supply:s0

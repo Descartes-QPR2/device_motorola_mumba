@@ -37,10 +37,13 @@ class GameModeController(private val context: Context) {
 
     fun update(prefs: GamePrefs) {
         if (!active) return
+        val bypass = activeBypassNode() ?: return
         val want = prefs.bypass && isPlugged() && batteryLevel() >= prefs.bypassMinBattery
         if (want == bypassApplied) return
-        if (want && savedBypass == null) savedBypass = read(BYPASS)
-        write(BYPASS, if (want) "1" else (savedBypass ?: "0"))
+        if (want && savedBypass == null) savedBypass = read(bypass.first)
+        val onVal = if (bypass.second) "0" else "1"
+        val offVal = savedBypass ?: if (bypass.second) "1" else "0"
+        write(bypass.first, if (want) onVal else offVal)
         bypassApplied = want
     }
 
@@ -49,7 +52,12 @@ class GameModeController(private val context: Context) {
         active = false
         if (performanceApplied) setPerformance(false)
         restoreRefresh()
-        if (bypassApplied) write(BYPASS, savedBypass ?: "0")
+        if (bypassApplied) {
+            activeBypassNode()?.let { bypass ->
+                val offVal = savedBypass ?: if (bypass.second) "1" else "0"
+                write(bypass.first, offVal)
+            }
+        }
         bypassApplied = false
         savedBypass = null
         Log.i(TAG, "game mode off")
@@ -115,8 +123,17 @@ class GameModeController(private val context: Context) {
     companion object {
         private const val TAG = "GameModeController"
         private const val MODE_FIXED_PERFORMANCE = 3
-        private const val BYPASS = "/sys/class/power_supply/battery/device/force_charging_disable"
+        // Pair of (path, inverted: true means "0" disables charging / enables bypass)
+        private val BYPASS_NODES = listOf(
+            "/sys/class/power_supply/battery/device/force_charging_disable" to false,
+            "/sys/devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:mmi,qti-glink-charger/force_charging_disable" to false,
+            "/sys/devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:mmi,qti-glink-charger/force_usb_suspend" to false,
+            "/sys/module/qpnp_adaptive_charge/parameters/charging_enabled" to true,
+        )
         private const val MIN_REFRESH = "min_refresh_rate"
         private const val PEAK_REFRESH = "peak_refresh_rate"
+
+        fun activeBypassNode(): Pair<String, Boolean>? =
+            BYPASS_NODES.firstOrNull { File(it.first).exists() }
     }
 }

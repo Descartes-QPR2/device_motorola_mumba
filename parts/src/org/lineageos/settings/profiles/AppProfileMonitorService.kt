@@ -191,7 +191,7 @@ class AppProfileMonitorService : Service() {
 
     private fun applyThermalProfile(profile: ThermalProfile) {
         if (activeThermal == profile) return
-        if (activeThermal == ThermalProfile.DEFAULT && KProfilesUtils.isKernelBackend()) {
+        if (activeThermal == ThermalProfile.DEFAULT) {
             savedKProfile = KProfilesUtils.getMode(this)
         }
 
@@ -245,7 +245,13 @@ class AppProfileMonitorService : Service() {
         if (fixedPerfApplied) setFixedPerformance(false)
         resetCpuMax()
         resetGpuMax()
-        savedKProfile?.let { setKProfileRaw(it) }
+        savedKProfile?.let { saved ->
+            if (KProfilesUtils.isKernelBackend()) {
+                setKProfileRaw(saved)
+            } else {
+                KProfilesUtils.setMode(this, saved)
+            }
+        }
         savedKProfile = null
         activeThermal = ThermalProfile.DEFAULT
     }

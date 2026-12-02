@@ -10,6 +10,13 @@ import android.content.Intent
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        context.startService(Intent(context, GameModeService::class.java))
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_LOCKED_BOOT_COMPLETED -> {
+                if (GamePrefs(context).enabled) {
+                    context.startService(Intent(context, GameModeService::class.java))
+                }
+            }
+        }
     }
 }

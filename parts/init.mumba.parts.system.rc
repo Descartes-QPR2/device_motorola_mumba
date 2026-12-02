@@ -1,0 +1,13 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+# System-side init triggers for MumbaParts.
+# Lives in system_ext so coredomain init (not vendor_init) executes these
+# triggers and can read system_internal_prop(parts_prop) and write /proc/sys/vm.
+
+on property:sys.parts.mem.swappiness=*
+    write /proc/sys/vm/swappiness ${sys.parts.mem.swappiness}
+
+on property:sys.parts.mem.cache=*
+    write /proc/sys/vm/vfs_cache_pressure ${sys.parts.mem.cache}
