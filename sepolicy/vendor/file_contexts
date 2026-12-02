@@ -1,1 +1,4 @@
 /data/vendor/gpu(/.*)? u:object_r:vendor_gpu_config_file:s0
+
+# Process and system statistics files
+/proc/stat u:object_r:proc_stat:s0

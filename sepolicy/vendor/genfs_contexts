@@ -25,3 +25,6 @@ genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:mmi
 genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:mmi,qti-glink-charger/force_charging_disable u:object_r:vendor_sysfs_battery_supply:s0
 genfscon sysfs /module/qpnp_adaptive_charge/parameters/upper_limit u:object_r:vendor_sysfs_battery_supply:s0
 genfscon sysfs /module/qpnp_adaptive_charge/parameters/lower_limit u:object_r:vendor_sysfs_battery_supply:s0
+
+# GameBar battery temp node
+genfscon sysfs /class/power_supply/battery/temp u:object_r:vendor_sysfs_battery_supply:s0

@@ -19,7 +19,9 @@ TARGET_SCREEN_WIDTH := 1080
 TARGET_SCREEN_DENSITY := 390
 
 # GameBar Performance Overlay
-$(call inherit-product, packages/apps/GameBar/gamebar.mk)
+PRODUCT_PACKAGES += \
+    GameBar \
+    init.gamebar.rc
 
 # FM
 TARGET_HAS_FM := true
