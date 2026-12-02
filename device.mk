@@ -57,10 +57,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     DisplayFeatures
 
-# KProfiles
-PRODUCT_PACKAGES += \
-    KProfiles
-
 # Camera
 $(call soong_config_set,libcameraservice,ext_lib,//$(LOCAL_PATH):libcameraservice_extension.mumba)
 
