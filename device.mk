@@ -73,6 +73,12 @@ PRODUCT_PACKAGES += \
 # NFC
 TARGET_USES_ST_NFC := true
 
+DEVICE_NON_NFC_SKUS := b d
+
+PRODUCT_COPY_FILES += \
+$(foreach sku, $(DEVICE_NON_NFC_SKUS), \
+    $(LOCAL_PATH)/configs/permissions/unavail.android.hardware.nfc.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_$(sku)/unavail.android.hardware.nfc.xml)
+
 # Perf
 TARGET_PERF_VARIANT := parrotlite
 

@@ -37,3 +37,9 @@ service vendor.stflashtool /vendor/bin/STFlashTool -c /vendor/etc/st21nfc_conf.t
 	user nfc
 	oneshot
 	disabled
+
+on property:ro.boot.product.hardware.sku=b
+	stop nfc_hal_service
+
+on property:ro.boot.product.hardware.sku=d
+	stop nfc_hal_service
