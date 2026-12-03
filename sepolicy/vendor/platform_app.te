@@ -1,0 +1,3 @@
+allow platform_app_all hal_camera_service:service_manager find;
+binder_call(platform_app_all, hal_camera_server)
+binder_call(hal_camera_server, platform_app_all)
