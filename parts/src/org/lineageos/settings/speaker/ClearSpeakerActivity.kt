@@ -11,7 +11,7 @@ import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.widget.CompoundButton
+import androidx.preference.Preference
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.android.settingslib.widget.MainSwitchPreference
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
@@ -33,7 +33,7 @@ class ClearSpeakerActivity : CollapsingToolbarBaseActivity() {
 }
 
 class ClearSpeakerFragment : SettingsBasePreferenceFragment(),
-    CompoundButton.OnCheckedChangeListener {
+    Preference.OnPreferenceChangeListener {
 
     private var mainSwitch: MainSwitchPreference? = null
     private var mediaPlayer: MediaPlayer? = null
@@ -55,7 +55,8 @@ class ClearSpeakerFragment : SettingsBasePreferenceFragment(),
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.clear_speaker_settings, rootKey)
         mainSwitch = findPreference("clear_speaker_switch")
-        mainSwitch?.addOnSwitchChangeListener(this)
+        mainSwitch?.isChecked = false
+        mainSwitch?.onPreferenceChangeListener = this
     }
 
     override fun onPause() {
@@ -63,47 +64,65 @@ class ClearSpeakerFragment : SettingsBasePreferenceFragment(),
         super.onPause()
     }
 
-    override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-        if (isChecked) startPlayback() else stopPlayback()
-    }
-
-    private fun startPlayback() {
-        stopPlayback()
-        val ctx = context ?: return
-        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        am.setStreamVolume(
-            AudioManager.STREAM_MUSIC,
-            am.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
-            0
-        )
-        val afd = resources.openRawResourceFd(R.raw.clear_speaker_sound) ?: return
-        val mp = MediaPlayer().apply {
-            setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build()
-            )
-            setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-            afd.close()
-            isLooping = true
-            prepare()
-            start()
+    override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
+        if (preference != mainSwitch) return false
+        val enable = newValue as Boolean
+        return if (enable) {
+            startPlayback()
+        } else {
+            stopPlayback()
+            true
         }
-        mediaPlayer = mp
-        remainingSec = 30
-        mainSwitch?.isChecked = true
-        mainSwitch?.title = getString(R.string.clear_speaker_running, remainingSec)
-        handler.postDelayed(tickRunnable, 1000L)
     }
 
-    private fun stopPlayback() {
+    private fun releasePlayer() {
         handler.removeCallbacks(tickRunnable)
         runCatching {
             mediaPlayer?.stop()
             mediaPlayer?.release()
         }
         mediaPlayer = null
+    }
+
+    private fun startPlayback(): Boolean {
+        releasePlayer()
+        val ctx = context ?: return false
+        return runCatching {
+            val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            am.setStreamVolume(
+                AudioManager.STREAM_MUSIC,
+                am.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+                0
+            )
+            val afd = resources.openRawResourceFd(R.raw.clear_speaker_sound) ?: return false
+            val mp = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                afd.close()
+                isLooping = true
+                prepare()
+                start()
+            }
+            mediaPlayer = mp
+            remainingSec = 30
+            mainSwitch?.title = getString(R.string.clear_speaker_running, remainingSec)
+            handler.postDelayed(tickRunnable, 1000L)
+            true
+        }.getOrElse {
+            releasePlayer()
+            mainSwitch?.isChecked = false
+            mainSwitch?.setTitle(R.string.clear_speaker_enable)
+            false
+        }
+    }
+
+    private fun stopPlayback() {
+        releasePlayer()
         mainSwitch?.isChecked = false
         mainSwitch?.setTitle(R.string.clear_speaker_enable)
     }

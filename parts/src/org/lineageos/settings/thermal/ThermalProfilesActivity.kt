@@ -7,8 +7,8 @@ package org.lineageos.settings.thermal
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.widget.CompoundButton
 import androidx.preference.ListPreference
+import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.android.settingslib.widget.MainSwitchPreference
@@ -36,7 +36,7 @@ class ThermalProfilesActivity : CollapsingToolbarBaseActivity() {
 }
 
 class ThermalProfilesFragment : SettingsBasePreferenceFragment(),
-    CompoundButton.OnCheckedChangeListener {
+    Preference.OnPreferenceChangeListener {
 
     private lateinit var prefs: AppProfilePrefs
     private var mainSwitch: MainSwitchPreference? = null
@@ -52,7 +52,7 @@ class ThermalProfilesFragment : SettingsBasePreferenceFragment(),
         appsCategory = findPreference("thermal_apps")
 
         mainSwitch?.isChecked = prefs.thermalEnabled
-        mainSwitch?.addOnSwitchChangeListener(this)
+        mainSwitch?.onPreferenceChangeListener = this
         appsCategory?.isEnabled = prefs.thermalEnabled
 
         loadApps()
@@ -63,10 +63,13 @@ class ThermalProfilesFragment : SettingsBasePreferenceFragment(),
         super.onDestroy()
     }
 
-    override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
+    override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
+        if (preference != mainSwitch) return false
+        val isChecked = newValue as Boolean
         prefs.thermalEnabled = isChecked
         appsCategory?.isEnabled = isChecked
         AppProfileMonitorService.syncServiceState(requireContext())
+        return true
     }
 
     private fun labelFor(profile: ThermalProfile): String = when (profile) {

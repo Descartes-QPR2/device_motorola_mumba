@@ -9,7 +9,6 @@ import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.widget.CompoundButton
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.SwitchPreferenceCompat
@@ -34,7 +33,6 @@ class GameModeActivity : CollapsingToolbarBaseActivity() {
 }
 
 class GameModeFragment : SettingsBasePreferenceFragment(),
-    CompoundButton.OnCheckedChangeListener,
     Preference.OnPreferenceChangeListener {
 
     private lateinit var prefs: GamePrefs
@@ -62,7 +60,7 @@ class GameModeFragment : SettingsBasePreferenceFragment(),
         appsCategory = findPreference("gamemode_apps_category")
 
         mainSwitch?.isChecked = prefs.enabled
-        mainSwitch?.addOnSwitchChangeListener(this)
+        mainSwitch?.onPreferenceChangeListener = this
 
         perfSwitch?.isChecked = prefs.performance
         refreshSwitch?.isChecked = prefs.lockRefresh
@@ -86,16 +84,17 @@ class GameModeFragment : SettingsBasePreferenceFragment(),
         super.onDestroy()
     }
 
-    override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-        prefs.enabled = isChecked
-        updateEnabledState()
-        val ctx = requireContext()
-        val intent = Intent(ctx, GameModeService::class.java)
-        if (isChecked) ctx.startService(intent) else ctx.stopService(intent)
-    }
-
     override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
         return when (preference) {
+            mainSwitch -> {
+                val isChecked = newValue as Boolean
+                prefs.enabled = isChecked
+                updateEnabledState()
+                val ctx = requireContext()
+                val intent = Intent(ctx, GameModeService::class.java)
+                if (isChecked) ctx.startService(intent) else ctx.stopService(intent)
+                true
+            }
             perfSwitch -> {
                 prefs.performance = newValue as Boolean
                 true

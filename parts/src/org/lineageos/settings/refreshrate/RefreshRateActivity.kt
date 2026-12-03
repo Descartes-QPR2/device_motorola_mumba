@@ -7,8 +7,8 @@ package org.lineageos.settings.refreshrate
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.widget.CompoundButton
 import androidx.preference.ListPreference
+import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.android.settingslib.widget.MainSwitchPreference
@@ -35,7 +35,7 @@ class RefreshRateActivity : CollapsingToolbarBaseActivity() {
 }
 
 class RefreshRateFragment : SettingsBasePreferenceFragment(),
-    CompoundButton.OnCheckedChangeListener {
+    Preference.OnPreferenceChangeListener {
 
     private lateinit var prefs: AppProfilePrefs
     private var mainSwitch: MainSwitchPreference? = null
@@ -51,7 +51,7 @@ class RefreshRateFragment : SettingsBasePreferenceFragment(),
         appsCategory = findPreference("refresh_rate_apps")
 
         mainSwitch?.isChecked = prefs.refreshRateEnabled
-        mainSwitch?.addOnSwitchChangeListener(this)
+        mainSwitch?.onPreferenceChangeListener = this
         appsCategory?.isEnabled = prefs.refreshRateEnabled
 
         loadApps()
@@ -62,10 +62,13 @@ class RefreshRateFragment : SettingsBasePreferenceFragment(),
         super.onDestroy()
     }
 
-    override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
+    override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
+        if (preference != mainSwitch) return false
+        val isChecked = newValue as Boolean
         prefs.refreshRateEnabled = isChecked
         appsCategory?.isEnabled = isChecked
         AppProfileMonitorService.syncServiceState(requireContext())
+        return true
     }
 
     private fun loadApps() {
