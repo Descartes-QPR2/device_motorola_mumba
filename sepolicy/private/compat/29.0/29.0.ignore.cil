@@ -5,6 +5,7 @@
 (typeattribute new_objects)
 (typeattributeset new_objects
   ( new_objects
+    gamebar_app
     parts_app
     sysfs_displayfeatures
     sysfs_kprofiles
