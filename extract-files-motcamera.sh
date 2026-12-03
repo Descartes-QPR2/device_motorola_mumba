@@ -62,6 +62,10 @@ function blob_fixup() {
                 "${MY_DIR}/blob-patches/0001-MotCamera5-Remove-MotoPerf.patch" \
                 -r
             ;;
+        system_ext/lib64/libmotopostprocaidlclient.so)
+            [ "$2" = "" ] && return 0
+            grep -q "libmotopostproc_shim.so" "${2}" || "${PATCHELF}" --add-needed "libmotopostproc_shim.so" "${2}"
+            ;;
     esac
 
     return 0

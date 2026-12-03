@@ -1,0 +1,11 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libmotopostproc_shim",
+    srcs: ["hash_memory.cpp"],
+    system_ext_specific: true,
+    compile_multilib: "64",
+}
