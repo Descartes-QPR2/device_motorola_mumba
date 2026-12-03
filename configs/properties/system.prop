@@ -1,7 +1,4 @@
-# InfinityX
 ro.product.marketname=Motorola G57 Power / G100s
-ro.infinity.soc=Snapdragon 6s Gen 4
-ro.infinity.camera=50MP + 8MP + 8MP
 
 # Google Lens
 ro.com.google.lens.oem_camera_package=com.android.camera
