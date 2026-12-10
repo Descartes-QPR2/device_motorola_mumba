@@ -30,7 +30,7 @@ namespace_imports = [
 ]
 
 blob_fixups: blob_fixups_user_type = {
-    'vendor/etc/init/android.hardware.secure_element_thales.rc': blob_fixup()
+    'vendor/etc/init/android.hardware.secure_element_thales-mumba.rc': blob_fixup()
         .regex_replace('group secure_element nfc', 'group secure_element nfc\\n    interface aidl android.hardware.secure_element.ISecureElement/eSE1'),
    ('vendor/lib64/hw/com.qti.chi.override.so', 'vendor/lib64/camera/components/com.qti.node.dewarp.so', 'vendor/lib64/vendor.qti.hardware.camera.postproc@1.0-service-impl.so'): blob_fixup()
         .replace_needed('android.hardware.camera.common-V2-ndk.so', 'android.hardware.camera.common-V1-ndk.so')
