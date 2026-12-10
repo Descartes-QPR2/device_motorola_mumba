@@ -10,10 +10,10 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 # Inherit from mumba device
 $(call inherit-product, device/motorola/mumba/device.mk)
 
-# Inherit some common Lineage stuff.
-$(call inherit-product, vendor/infinity/config/common_full_phone.mk)
+# Inherit some common PixelOS stuff.
+$(call inherit-product, vendor/custom/config/common_full_phone.mk)
 
-PRODUCT_NAME := infinity_mumba
+PRODUCT_NAME := custom_mumba
 PRODUCT_DEVICE := mumba
 PRODUCT_MANUFACTURER := motorola
 PRODUCT_BRAND := motorola
@@ -28,11 +28,3 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     SystemName=mumba_g
 
 PRODUCT_GMS_CLIENTID_BASE := android-motorola
-
-# Maintainer Name
-INFINITY_MAINTAINER := "NoEscape.exe"
-
-# Whether you are compiling being an OFFICIAL Maintainer:
-INFINITY_BUILD_TYPE := OFFICIAL
-
-WITH_GAPPS := true
