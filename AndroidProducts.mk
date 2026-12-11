@@ -4,9 +4,9 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/custom_mumba.mk
+    $(LOCAL_DIR)/descartes_mumba.mk
 
 COMMON_LUNCH_CHOICES := \
-    custom_mumba-user \
-    custom_mumba-userdebug \
-    custom_mumba-eng
+    descartes_mumba-cp4a-user \
+    descartes_mumba-cp4a-userdebug \
+    descartes_mumba-cp4a-eng
